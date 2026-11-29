@@ -31,6 +31,14 @@ module Api
         render json: { detail: "Running shoe deleted" }, status: :no_content
       end
 
+      def retire
+        @running_shoe = current_user.running_shoes.find(params[:id])
+        return render json: { detail: "Running shoe is already retired" }, status: :unprocessable_content if @running_shoe.retired?
+        return render json: { errors: [ { pointer: "#/retirement/date_retired", detail: "Can't be blank" } ] }, status: :unprocessable_content if running_shoe_retire_params[:date_retired].blank?
+        @running_shoe.update!(running_shoe_retire_params)
+        render json: @running_shoe, serializer: RunningShoeSerializer, status: :ok
+      end
+
       private
 
       def running_shoe_create_params
@@ -52,6 +60,14 @@ module Api
             :model,
             :nickname,
             :date_first_used
+          ]
+        )
+      end
+
+      def running_shoe_retire_params
+        params.expect(
+          retirement: [
+            :date_retired
           ]
         )
       end

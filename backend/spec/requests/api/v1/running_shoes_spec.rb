@@ -49,17 +49,17 @@ RSpec.describe "Running Shoes", type: :request do
   describe "GET /api/v1/running_shoes/:id" do
     let(:user) { create(:user, :activated) }
     let(:other_user) { create(:user, :activated, email: "other@example.com") }
-  
+
     let(:daily_trainers) { create(:running_shoe, user: user) }
     let(:other_user_shoe) { create(:running_shoe, user: other_user) }
-  
+
     context "when logged in" do
       let(:auth_headers) { { "Authorization" => "Bearer #{access_token}" } }
       let(:access_token) do
         post api_v1_login_path, params: { email: user.email, password: user.password }
         response.parsed_body["access_token"]
       end
-  
+
       it "returns the shoe with the given id" do
         get api_v1_running_shoe_path(daily_trainers.id), headers: auth_headers
         expect(response).to have_http_status(:success)
@@ -67,14 +67,14 @@ RSpec.describe "Running Shoes", type: :request do
         expect(response.parsed_body["running_shoe"]["brand"]).to eq(daily_trainers.brand)
         expect(response.parsed_body["running_shoe"]["model"]).to eq(daily_trainers.model)
       end
-  
+
       it "does not return other user's shoes" do
         get api_v1_running_shoe_path(other_user_shoe.id), headers: auth_headers
         expect(response).to have_http_status(:not_found)
         expect(response.parsed_body["detail"]).to eq("Running shoe not found")
       end
     end
-  
+
     context "when not logged in" do
       it "returns a 401 Unauthorized error" do
         get api_v1_running_shoe_path(daily_trainers.id)
@@ -240,11 +240,11 @@ RSpec.describe "Running Shoes", type: :request do
   describe "PATCH /api/v1/running_shoes/:id" do
     let(:user) { create(:user, :activated) }
     let(:other_user) { create(:user, :activated, email: "other@example.com") }
-  
+
     let(:daily_trainers) { create(:running_shoe, user: user) }
     let(:retired_shoe) { create(:running_shoe, :retired, user: user) }
     let(:other_user_shoe) { create(:running_shoe, user: other_user) }
-  
+
     context "when logged in" do
       let(:auth_headers) { { "Authorization" => "Bearer #{access_token}" } }
       let(:access_token) do
@@ -358,14 +358,14 @@ RSpec.describe "Running Shoes", type: :request do
           expect(response).to have_http_status(:unprocessable_content)
         end
       end
-  
+
       it "does not return other user's shoes" do
         patch api_v1_running_shoe_path(other_user_shoe.id), headers: auth_headers
         expect(response).to have_http_status(:not_found)
         expect(response.parsed_body["detail"]).to eq("Running shoe not found")
       end
     end
-  
+
     context "when not logged in" do
       it "returns a 401 Unauthorized error" do
         patch api_v1_running_shoe_path(daily_trainers.id)
@@ -378,17 +378,17 @@ RSpec.describe "Running Shoes", type: :request do
   describe "DELETE /api/v1/running_shoes/:id" do
     let(:user) { create(:user, :activated) }
     let(:other_user) { create(:user, :activated, email: "other@example.com") }
-    
+
     let(:daily_trainers) { create(:running_shoe, user: user) }
     let(:other_user_shoe) { create(:running_shoe, user: other_user) }
-    
+
     context "when logged in" do
       let(:auth_headers) { { "Authorization" => "Bearer #{access_token}" } }
       let(:access_token) do
         post api_v1_login_path, params: { email: user.email, password: user.password }
         response.parsed_body["access_token"]
       end
-    
+
       it "deletes the shoe with the given id" do
         daily_trainers
 
@@ -397,7 +397,7 @@ RSpec.describe "Running Shoes", type: :request do
         }.to change(RunningShoe, :count).by(-1)
         expect(response).to have_http_status(:no_content)
       end
-    
+
       it "does not delete other user's shoes" do
         other_user_shoe
 
@@ -408,10 +408,86 @@ RSpec.describe "Running Shoes", type: :request do
         expect(response.parsed_body["detail"]).to eq("Running shoe not found")
       end
     end
-    
+
     context "when not logged in" do
       it "returns a 401 Unauthorized error" do
         delete api_v1_running_shoe_path(daily_trainers.id)
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+  end
+
+  # retire
+  describe "POST /api/v1/running_shoes/:id/retirement" do
+    let(:user) { create(:user, :activated) }
+    let(:other_user) { create(:user, :activated, email: "other@example.com") }
+
+    let(:daily_trainers) { create(:running_shoe, user: user) }
+    let(:other_user_shoe) { create(:running_shoe, user: other_user) }
+    let(:retired_shoe) { create(:running_shoe, :retired, user: user) }
+
+    context "when logged in" do
+      let(:auth_headers) { { "Authorization" => "Bearer #{access_token}" } }
+      let(:access_token) do
+        post api_v1_login_path, params: { email: user.email, password: user.password }
+        response.parsed_body["access_token"]
+      end
+
+      context "with missing retirement param" do
+        it "does not retire the shoe and returns a 400 Bad Request error" do
+          expect {
+            post retirement_api_v1_running_shoe_path(daily_trainers.id), headers: auth_headers
+          }.not_to change { daily_trainers.reload.attributes }
+          expect(response).to have_http_status(:bad_request)
+        end
+      end
+
+      context "with a blank date_retired param" do
+        it "does not retire the shoe and returns a 422 Unprocessable Content error" do
+          expect {
+            post retirement_api_v1_running_shoe_path(daily_trainers.id), params: { retirement: { date_retired: "" } }, headers: auth_headers
+          }.not_to change { daily_trainers.reload.attributes }
+          expect(response).to have_http_status(:unprocessable_content)
+
+          parsed_body = JSON.parse(response.body)
+          expect(parsed_body["errors"]).to include(
+            "detail" => "Can't be blank",
+            "pointer" => "#/retirement/date_retired"
+          )
+        end
+      end
+
+      context "with an invalid future dated date_retired" do
+        it "does not retire the shoe and returns a 422 Unprocessable Content error" do
+          expect {
+            post retirement_api_v1_running_shoe_path(daily_trainers.id), params: { retirement: { date_retired: Date.today + 1.year } }, headers: auth_headers
+          }.not_to change { daily_trainers.reload.attributes }
+          expect(response).to have_http_status(:unprocessable_content)
+        end
+      end
+
+      context "with an already retired shoe" do
+        it "does not retire the shoe and returns a 422 Unprocessable Content error" do
+          expect {
+            post retirement_api_v1_running_shoe_path(retired_shoe.id), params: { retirement: { date_retired: Date.today } }, headers: auth_headers
+          }.not_to change { retired_shoe.reload.attributes }
+          expect(response).to have_http_status(:unprocessable_content)
+        end
+      end
+
+      context "with a valid date_retired" do
+        it "retires the shoe and returns a 200 OK response" do
+          expect {
+            post retirement_api_v1_running_shoe_path(daily_trainers.id), params: { retirement: { date_retired: Date.today } }, headers: auth_headers
+          }.to change { daily_trainers.reload.date_retired }.to(Date.today)
+          expect(response).to have_http_status(:ok)
+        end
+      end
+    end
+
+    context "when not logged in" do
+      it "returns a 401 Unauthorized error" do
+        post retirement_api_v1_running_shoe_path(daily_trainers.id)
         expect(response).to have_http_status(:unauthorized)
       end
     end
