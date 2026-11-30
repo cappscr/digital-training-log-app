@@ -44,6 +44,16 @@ const navMainItems: NavItem[] = [
     title: 'Settings',
     url: '/settings',
     icon: SettingsIcon,
+    items: [
+      {
+        title: 'General',
+        url: '/settings',
+      },
+      {
+        title: 'Gear',
+        url: '/settings/gear',
+      },
+    ],
   },
 ];
 
