@@ -37,6 +37,14 @@ module Api
         return render json: { errors: [ { pointer: "#/retirement/date_retired", detail: "Can't be blank" } ] }, status: :unprocessable_content if running_shoe_retire_params[:date_retired].blank?
         @running_shoe.update!(running_shoe_retire_params)
         render json: @running_shoe, serializer: RunningShoeSerializer, status: :ok
+      rescue ActiveRecord::RecordInvalid => error
+        raise ValidationError.new(
+        detail: error.record.errors.full_messages.to_sentence,
+        instance: request.path,
+        errors: error.record.errors.map { |e|
+          { detail: e.message.capitalize, pointer: "#/retirement/#{e.attribute}" }
+        }
+      )
       end
 
       private

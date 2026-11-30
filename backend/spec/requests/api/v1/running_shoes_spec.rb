@@ -422,7 +422,7 @@ RSpec.describe "Running Shoes", type: :request do
     let(:user) { create(:user, :activated) }
     let(:other_user) { create(:user, :activated, email: "other@example.com") }
 
-    let(:daily_trainers) { create(:running_shoe, user: user) }
+    let(:daily_trainers) { create(:running_shoe, :in_use, user: user) }
     let(:other_user_shoe) { create(:running_shoe, user: other_user) }
     let(:retired_shoe) { create(:running_shoe, :retired, user: user) }
 
@@ -463,6 +463,27 @@ RSpec.describe "Running Shoes", type: :request do
             post retirement_api_v1_running_shoe_path(daily_trainers.id), params: { retirement: { date_retired: Date.today + 1.year } }, headers: auth_headers
           }.not_to change { daily_trainers.reload.attributes }
           expect(response).to have_http_status(:unprocessable_content)
+
+          parsed_body = JSON.parse(response.body)
+          expect(parsed_body["errors"]).to include(
+            "detail" => "Must be less than or equal to #{Date.today.strftime("%Y-%m-%d")}",
+            "pointer" => "#/retirement/date_retired"
+          )
+        end
+      end
+
+      context "with a(n invalid) date_retired before date_first_used" do
+        it "does not retire the shoe and returns a 422 Unprocessable Content error" do
+          expect {
+            post retirement_api_v1_running_shoe_path(daily_trainers.id), params: { retirement: { date_retired: Date.today - 2.years } }, headers: auth_headers
+          }.not_to change { daily_trainers.reload.attributes }
+          expect(response).to have_http_status(:unprocessable_content)
+
+          parsed_body = JSON.parse(response.body)
+          expect(parsed_body["errors"]).to include(
+            "detail" => "Must be greater than or equal to #{daily_trainers.date_first_used}",
+            "pointer" => "#/retirement/date_retired"
+          )
         end
       end
 
