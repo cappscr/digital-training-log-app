@@ -20,6 +20,7 @@ end
 
 training_sessions_csv_path = Rails.root.join('db', 'seeds', 'training_sessions.csv')
 strength_training_exercises_csv_path = Rails.root.join('db', 'seeds', 'strength_training_exercises.csv')
+running_shoes_csv_path = Rails.root.join('db', 'seeds', 'running_shoes.csv')
 
 user = User.find_or_create_by(email: 'capps.christopher@gmail.com') do |user|
   user.name = "Chris Capps"
@@ -118,4 +119,18 @@ CSV.foreach(training_sessions_csv_path, headers: true) do |row|
   )
 
   session.save!
+end
+
+CSV.foreach(running_shoes_csv_path, headers: true) do |row|
+  running_shoe_id = seed_id("running_shoe", row["id"])
+  running_shoe = RunningShoe.find_or_initialize_by(id: running_shoe_id)
+  running_shoe.assign_attributes(
+    user: user,
+    brand: row["brand"].presence&.strip,
+    model: row["model"].presence&.strip,
+    nickname: row["nickname"].presence&.strip,
+    date_retired: row["date_retired"].presence&.to_date,
+    date_first_used: row["date_first_used"].presence&.to_date,
+  )
+  running_shoe.save!
 end
