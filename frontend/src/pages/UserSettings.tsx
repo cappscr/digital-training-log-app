@@ -17,11 +17,11 @@ export function UserSettingsPage() {
 
   return (
     <>
-      <PageTitle pageName="User Settings" />
+      <PageTitle pageName="General Settings" />
       <section className="flex flex-1 flex-col items-center justify-center gap-8">
         <div className="my-8 flex w-full max-w-xl flex-col gap-4 px-4 md:px-0">
           <h1 className="font-heading text-emphasis text-4xl tracking-tight">
-            Settings
+            General
           </h1>
           <p className="text-muted-foreground text-sm">
             Defaults for new sessions and calculations. Already logged sessions
