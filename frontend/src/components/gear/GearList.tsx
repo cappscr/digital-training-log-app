@@ -1,6 +1,7 @@
 import { Loading } from '@/components/Loading';
 import { EmptyGear } from '@/components/gear/EmptyGear';
-import { useRunningShoes } from '@/hooks/useGear';
+import { RunningShoeCard } from '@/components/gear/RunningShoeCard';
+import { useRunningShoes } from '@/hooks/useRunningShoes';
 
 export const GearList = () => {
   const { runningShoes, error, isLoading } = useRunningShoes();
@@ -20,10 +21,30 @@ export const GearList = () => {
         {!isLoading && activeRunningShoes.length === 0 && (
           <EmptyGear activeOrRetired="active" />
         )}
+        {!isLoading && activeRunningShoes.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <h2 className="text-2xl font-bold">Active Running Shoes</h2>
+            <div className="flex flex-col gap-3">
+              {activeRunningShoes.map((shoe) => (
+                <RunningShoeCard key={shoe.id} runningShoe={shoe} />
+              ))}
+            </div>
+          </div>
+        )}
       </section>
       <section>
         {!isLoading && retiredRunningShoes.length === 0 && (
           <EmptyGear activeOrRetired="retired" />
+        )}
+        {!isLoading && activeRunningShoes.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <h2 className="text-2xl font-bold">Retired Running Shoes</h2>
+            <div className="flex flex-col gap-3">
+              {retiredRunningShoes.map((shoe) => (
+                <RunningShoeCard key={shoe.id} runningShoe={shoe} />
+              ))}
+            </div>
+          </div>
         )}
       </section>
     </>
