@@ -266,3 +266,12 @@ id,training_session_id,name,sets,reps,weight,weight_unit,bodyweight,position
 265,155,Single Leg Calf Raises,1,8,38,lbs,,8
 266,155,Single Leg Calf Raises,2,8,40.5,lbs,,9
 267,155,Pull-Ups,1,7,,,TRUE,10
+268,158,Squats,1,6,65,lbs,,1
+269,158,Squats,1,6,80,lbs,,2
+270,158,Squats,1,5,95,lbs,,3
+271,158,Squats,1,6,105,lbs,,4
+272,158,Squats,1,6,110,lbs,,5
+273,158,Overhead Press,1,6,50,lbs,,6
+274,158,Overhead Press,2,6,60,lbs,,7
+275,158,Single Leg Calf Raises,3,8,40.5,lbs,,8
+276,158,Chin-Ups,1,9,,,TRUE,9
