@@ -1,5 +1,10 @@
+import { Link } from 'react-router';
+import { cn } from 'cn';
+import { PlusIcon } from 'lucide-react';
+
+import { buttonVariants } from '@/components/ui/button';
 import { PageTitle } from '@/components/PageTitle';
-import { GearList } from '@/components/gear/GearList';
+import { RunningShoeList } from '@/components/gear/RunningShoeList';
 
 export function GearPage() {
   return (
@@ -14,8 +19,21 @@ export function GearPage() {
             Shoes you can attach to runs later.
           </p>
         </div>
-        <GearList />
+        <RunningShoeList />
       </section>
+      <Link
+        to="/settings/gear/new"
+        className={cn(
+          buttonVariants({
+            variant: 'default',
+            size: 'lg',
+          }),
+          'fixed right-4 bottom-4 z-40 shadow-lg',
+        )}
+      >
+        <PlusIcon className="h-4 w-4" />
+        <span className="sr-only sm:not-sr-only">Add Running Shoes</span>
+      </Link>
     </>
   );
 }

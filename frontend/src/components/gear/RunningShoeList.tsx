@@ -1,9 +1,9 @@
 import { Loading } from '@/components/Loading';
-import { EmptyGear } from '@/components/gear/EmptyGear';
+import { EmptyRunningShoes } from '@/components/gear/EmptyRunningShoes';
 import { RunningShoeCard } from '@/components/gear/RunningShoeCard';
 import { useRunningShoes } from '@/hooks/useRunningShoes';
 
-export const GearList = () => {
+export const RunningShoeList = () => {
   const { runningShoes, error, isLoading } = useRunningShoes();
   const activeRunningShoes = runningShoes.filter((shoe) => !shoe.date_retired);
   const retiredRunningShoes = runningShoes.filter((shoe) => shoe.date_retired);
@@ -19,7 +19,7 @@ export const GearList = () => {
     <>
       <section className="flex w-full">
         {!isLoading && activeRunningShoes.length === 0 && (
-          <EmptyGear activeOrRetired="active" />
+          <EmptyRunningShoes activeOrRetired="active" />
         )}
         {!isLoading && activeRunningShoes.length > 0 && (
           <div className="flex w-full flex-col gap-4">
@@ -34,7 +34,7 @@ export const GearList = () => {
       </section>
       <section className="flex w-full">
         {!isLoading && retiredRunningShoes.length === 0 && (
-          <EmptyGear activeOrRetired="retired" />
+          <EmptyRunningShoes activeOrRetired="retired" />
         )}
         {!isLoading && activeRunningShoes.length > 0 && (
           <div className="flex flex-col gap-4">

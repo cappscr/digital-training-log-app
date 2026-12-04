@@ -10,11 +10,13 @@ import {
 } from '@/components/ui/empty';
 import { PlusIcon, SportShoeIcon } from 'lucide-react';
 
-interface EmptyGearProps {
+interface EmptyRunningShoesProps {
   activeOrRetired: 'active' | 'retired';
 }
 
-export const EmptyGear = ({ activeOrRetired }: EmptyGearProps) => {
+export const EmptyRunningShoes = ({
+  activeOrRetired,
+}: EmptyRunningShoesProps) => {
   return (
     <Empty>
       <EmptyHeader>
