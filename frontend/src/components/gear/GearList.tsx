@@ -17,14 +17,14 @@ export const GearList = () => {
 
   return (
     <>
-      <section>
+      <section className="flex w-full">
         {!isLoading && activeRunningShoes.length === 0 && (
           <EmptyGear activeOrRetired="active" />
         )}
         {!isLoading && activeRunningShoes.length > 0 && (
-          <div className="flex flex-col gap-2">
+          <div className="flex w-full flex-col gap-4">
             <h2 className="text-2xl font-bold">Active Running Shoes</h2>
-            <div className="flex flex-col gap-3">
+            <div className="flex w-full flex-col gap-3">
               {activeRunningShoes.map((shoe) => (
                 <RunningShoeCard key={shoe.id} runningShoe={shoe} />
               ))}
@@ -32,12 +32,12 @@ export const GearList = () => {
           </div>
         )}
       </section>
-      <section>
+      <section className="flex w-full">
         {!isLoading && retiredRunningShoes.length === 0 && (
           <EmptyGear activeOrRetired="retired" />
         )}
         {!isLoading && activeRunningShoes.length > 0 && (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-4">
             <h2 className="text-2xl font-bold">Retired Running Shoes</h2>
             <div className="flex flex-col gap-3">
               {retiredRunningShoes.map((shoe) => (
