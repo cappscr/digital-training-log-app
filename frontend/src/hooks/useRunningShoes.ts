@@ -57,3 +57,43 @@ export const useDeleteRunningShoe = (runningShoeId: string) => {
     isDeleting: isMutating,
   };
 };
+
+const retireRunningShoe = async (
+  path: string,
+  { arg }: { arg: { date_retired: string } },
+): Promise<{ running_shoe: RunningShoes }> => {
+  const response = await apiClient<{ running_shoe: RunningShoes }>(
+    'POST',
+    path,
+    {
+      retirement: { date_retired: arg.date_retired },
+    },
+  );
+  return response!;
+};
+
+export const useRetireRunningShoe = (runningShoeId: string) => {
+  const { trigger, error, isMutating } = useSWRMutation<
+    { running_shoe: RunningShoes },
+    ApiError,
+    string,
+    { date_retired: string }
+  >(`${RUNNING_SHOES_KEY}/${runningShoeId}/retirement`, retireRunningShoe, {
+    populateCache: false,
+    revalidate: false,
+    onSuccess: async () => {
+      await mutate(
+        (key) => typeof key === 'string' && key.startsWith(RUNNING_SHOES_KEY),
+      );
+      await mutate(`${RUNNING_SHOES_KEY}/${runningShoeId}`, undefined, {
+        revalidate: false,
+      });
+    },
+  });
+
+  return {
+    retireShoe: trigger,
+    error,
+    isRetiring: isMutating,
+  };
+};

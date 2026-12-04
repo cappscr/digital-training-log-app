@@ -1,6 +1,10 @@
 import { useId } from 'react';
 import { Link } from 'react-router';
 import { cn } from 'cn';
+import * as z from 'zod';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,13 +18,24 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { DatePicker } from '@/forms/DatePicker';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 import { Trash, PencilIcon } from 'lucide-react';
 import { isApiError } from '@/lib/fetcher';
 import { errorToast } from '@/lib/toasts';
-import { isoDateStringToMonthDayString } from '@/lib/utils';
+import { isoDateStringToMonthDayString, toISODateString } from '@/lib/utils';
 import {
   useDeleteRunningShoe,
+  useRetireRunningShoe,
   type RunningShoes,
 } from '@/hooks/useRunningShoes';
 
@@ -31,9 +46,37 @@ interface RunningShoeCardProps {
 const UNEXPECTED_ERROR_MESSAGE =
   'An unexpected error occurred while deleting the running shoe, please try again later.';
 
+const retireShoeFormSchema = z.object({
+  date_retired: z.date(),
+});
+
 export const RunningShoeCard = ({ runningShoe }: RunningShoeCardProps) => {
   const { deleteShoe, isDeleting } = useDeleteRunningShoe(runningShoe.id);
+  const { retireShoe, isRetiring } = useRetireRunningShoe(runningShoe.id);
   const confirmDeleteLabelId = useId();
+  const confirmRetireLabelId = useId();
+  const retireFormId = useId();
+  const form = useForm<z.infer<typeof retireShoeFormSchema>>({
+    resolver: zodResolver(retireShoeFormSchema),
+    defaultValues: {
+      date_retired: new Date(),
+    },
+    mode: 'onTouched',
+  });
+
+  async function onSubmit(data: z.infer<typeof retireShoeFormSchema>) {
+    try {
+      await retireShoe({
+        date_retired: toISODateString(data.date_retired),
+      });
+    } catch (apiError) {
+      if (isApiError(apiError) && apiError.status === 404) {
+        errorToast('Running shoe not found');
+      } else {
+        errorToast(UNEXPECTED_ERROR_MESSAGE);
+      }
+    }
+  }
 
   const handleDelete = async () => {
     try {
@@ -76,7 +119,39 @@ export const RunningShoeCard = ({ runningShoe }: RunningShoeCardProps) => {
       </div>
 
       <div className="flex flex-row items-center gap-2">
-        <Button variant="ghost">Retire</Button>
+        <Dialog>
+          <form id={retireFormId} onSubmit={form.handleSubmit(onSubmit)}>
+            <DialogTrigger
+              render={
+                <Button variant="ghost" disabled={isRetiring}>
+                  Retire
+                </Button>
+              }
+            />
+            <DialogContent showCloseButton={false}>
+              <DialogHeader>
+                <DialogTitle>Retire running shoe?</DialogTitle>
+              </DialogHeader>
+              <DatePicker
+                dateName="date_retired"
+                control={form.control}
+                formId={retireFormId}
+                allowFutureDates={false}
+              />
+              <DialogFooter>
+                <DialogClose
+                  render={<Button variant="outline">Cancel</Button>}
+                />
+                <Button type="submit" form={retireFormId}>
+                  {isRetiring && <Spinner data-icon="inline-start" />}
+                  <span id={confirmRetireLabelId}>
+                    {isRetiring ? 'Retiring...' : 'Retire'}
+                  </span>
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </form>
+        </Dialog>
         <Link
           to={`/running-shoes/${runningShoe.id}/edit`}
           aria-label="Edit training session"
