@@ -12,8 +12,24 @@ import { useRunningShoes } from '@/hooks/useRunningShoes';
 
 export const RunningShoeList = () => {
   const { runningShoes, error, isLoading } = useRunningShoes();
-  const activeRunningShoes = runningShoes.filter((shoe) => !shoe.date_retired);
-  const retiredRunningShoes = runningShoes.filter((shoe) => shoe.date_retired);
+  const activeRunningShoes = runningShoes
+    .filter((shoe) => !shoe.date_retired)
+    .sort((a, b) => {
+      if (!a.date_first_used && !b.date_first_used) return 0;
+      if (!a.date_first_used) return 1;
+      if (!b.date_first_used) return -1;
+      return (
+        new Date(b.date_first_used).getTime() -
+        new Date(a.date_first_used).getTime()
+      );
+    });
+  const retiredRunningShoes = runningShoes
+    .filter((shoe) => shoe.date_retired !== null)
+    .sort(
+      (a, b) =>
+        new Date(b.date_retired!).getTime() -
+        new Date(a.date_retired!).getTime(),
+    );
   const [isRetiredRunningShoesOpen, setIsRetiredRunningShoesOpen] =
     useState(true);
 

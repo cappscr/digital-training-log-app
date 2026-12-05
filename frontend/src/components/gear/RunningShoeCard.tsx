@@ -104,17 +104,25 @@ export const RunningShoeCard = ({ runningShoe }: RunningShoeCardProps) => {
             {runningShoe.nickname}
           </span>
 
-          {runningShoe.date_first_used && (
-            <span className="text-muted-foreground text-xs sm:text-sm">
-              First used{' '}
-              {isoDateStringToMonthDayString(runningShoe.date_first_used)}
-            </span>
-          )}
-          {runningShoe.date_retired && (
-            <span className="text-muted-foreground text-xs sm:text-sm">
-              Retired {isoDateStringToMonthDayString(runningShoe.date_retired)}
-            </span>
-          )}
+          <div className="flex flex-row items-center gap-1">
+            {runningShoe.date_first_used && (
+              <span className="text-muted-foreground text-xs sm:text-sm">
+                First used{' '}
+                {isoDateStringToMonthDayString(runningShoe.date_first_used)}
+              </span>
+            )}
+            {runningShoe.date_first_used && runningShoe.date_retired && (
+              <span className="text-muted-foreground text-xs sm:text-sm">
+                &middot;
+              </span>
+            )}
+            {runningShoe.date_retired && (
+              <span className="text-muted-foreground text-xs sm:text-sm">
+                Retired{' '}
+                {isoDateStringToMonthDayString(runningShoe.date_retired)}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 

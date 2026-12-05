@@ -4,7 +4,7 @@ module Api
       before_action :require_login
 
       def index
-        @running_shoes = current_user.running_shoes.all
+        @running_shoes = current_user.running_shoes.order(created_at: :desc)
         render json: @running_shoes, each_serializer: RunningShoeSerializer
       end
 
