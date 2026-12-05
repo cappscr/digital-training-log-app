@@ -26,7 +26,7 @@ export const RunningShoeList = () => {
 
   return (
     <>
-      <section className="flex w-full">
+      <section className="mt-4 flex w-full">
         {!isLoading && activeRunningShoes.length === 0 && (
           <EmptyRunningShoes activeOrRetired="active" />
         )}
@@ -41,7 +41,7 @@ export const RunningShoeList = () => {
           </div>
         )}
       </section>
-      <section className="flex w-full">
+      <section className="mt-8 flex w-full">
         {!isLoading && retiredRunningShoes.length === 0 && (
           <EmptyRunningShoes activeOrRetired="retired" />
         )}
