@@ -37,9 +37,9 @@ export const RunningShoeList = () => {
           <EmptyRunningShoes activeOrRetired="retired" />
         )}
         {!isLoading && activeRunningShoes.length > 0 && (
-          <div className="flex flex-col gap-4">
+          <div className="flex w-full flex-col gap-4">
             <h2 className="text-2xl font-bold">Retired Running Shoes</h2>
-            <div className="flex flex-col gap-3">
+            <div className="flex w-full flex-col gap-3">
               {retiredRunningShoes.map((shoe) => (
                 <RunningShoeCard key={shoe.id} runningShoe={shoe} />
               ))}
