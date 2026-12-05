@@ -42,50 +42,48 @@ export const RunningShoeList = () => {
 
   return (
     <>
-      <section className="mt-4 flex w-full">
+      <section className="mt-4 flex w-full flex-col gap-4">
+        <h2 className="text-2xl font-bold">Active Running Shoes</h2>
         {!isLoading && activeRunningShoes.length === 0 && (
           <EmptyRunningShoes activeOrRetired="active" />
         )}
         {!isLoading && activeRunningShoes.length > 0 && (
-          <div className="flex w-full flex-col gap-4">
-            <h2 className="text-2xl font-bold">Active Running Shoes</h2>
-            <div className="flex w-full flex-col gap-3">
-              {activeRunningShoes.map((shoe) => (
-                <RunningShoeCard key={shoe.id} runningShoe={shoe} />
-              ))}
-            </div>
+          <div className="flex w-full flex-col gap-3">
+            {activeRunningShoes.map((shoe) => (
+              <RunningShoeCard key={shoe.id} runningShoe={shoe} />
+            ))}
           </div>
         )}
       </section>
-      <section className="mt-8 flex w-full">
-        {!isLoading && retiredRunningShoes.length === 0 && (
-          <EmptyRunningShoes activeOrRetired="retired" />
-        )}
-        {!isLoading && activeRunningShoes.length > 0 && (
-          <Collapsible
-            open={isRetiredRunningShoesOpen}
-            onOpenChange={setIsRetiredRunningShoesOpen}
-            className="flex w-full flex-col gap-4"
-          >
-            <CollapsibleTrigger
-              render={
-                <div className="flex w-full items-center justify-between">
-                  <h2 className="text-2xl font-bold">Retired Running Shoes</h2>
-                  {isRetiredRunningShoesOpen ? (
-                    <ChevronUpIcon className="h-6 w-6" />
-                  ) : (
-                    <ChevronDownIcon className="h-6 w-6" />
-                  )}
-                </div>
-              }
-            />
-            <CollapsibleContent className="flex w-full flex-col gap-3">
-              {retiredRunningShoes.map((shoe) => (
+      <section className="w-full">
+        <Collapsible
+          open={isRetiredRunningShoesOpen}
+          onOpenChange={setIsRetiredRunningShoesOpen}
+          className="mt-8 flex w-full flex-col gap-4"
+        >
+          <CollapsibleTrigger
+            render={
+              <div className="flex w-full items-center justify-between">
+                <h2 className="text-2xl font-bold">Retired Running Shoes</h2>
+                {isRetiredRunningShoesOpen ? (
+                  <ChevronUpIcon className="h-6 w-6" />
+                ) : (
+                  <ChevronDownIcon className="h-6 w-6" />
+                )}
+              </div>
+            }
+          />
+          <CollapsibleContent className="flex w-full flex-col gap-3">
+            {!isLoading && retiredRunningShoes.length === 0 && (
+              <EmptyRunningShoes activeOrRetired="retired" />
+            )}
+            {!isLoading &&
+              activeRunningShoes.length > 0 &&
+              retiredRunningShoes.map((shoe) => (
                 <RunningShoeCard key={shoe.id} runningShoe={shoe} />
               ))}
-            </CollapsibleContent>
-          </Collapsible>
-        )}
+          </CollapsibleContent>
+        </Collapsible>
       </section>
     </>
   );
