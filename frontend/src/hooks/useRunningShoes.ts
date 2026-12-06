@@ -7,6 +7,10 @@ type RunningShoesResponse = {
   running_shoes: RunningShoes[];
 };
 
+type RunningShoeResponse = {
+  running_shoe: RunningShoes;
+};
+
 export const RUNNING_SHOES_KEY = '/running_shoes';
 
 export const useRunningShoes = () => {
@@ -15,6 +19,19 @@ export const useRunningShoes = () => {
 
   return {
     runningShoes: data?.running_shoes ?? [],
+    error,
+    isLoading,
+    mutate,
+  };
+};
+
+export const useRunningShoe = (runningShoeId?: string) => {
+  const { data, error, isLoading, mutate } = useSWR<RunningShoeResponse>(
+    runningShoeId ? `${RUNNING_SHOES_KEY}/${runningShoeId}` : null,
+  );
+
+  return {
+    runningShoe: data?.running_shoe ?? null,
     error,
     isLoading,
     mutate,

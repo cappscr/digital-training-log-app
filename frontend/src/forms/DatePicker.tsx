@@ -27,6 +27,7 @@ interface DatePickerProps<TFieldValues extends FieldValues> {
   formId: string;
   dateName: FieldPath<TFieldValues>;
   allowFutureDates?: boolean;
+  label?: string;
 }
 
 export const DatePicker = <TFieldValues extends FieldValues>({
@@ -34,6 +35,7 @@ export const DatePicker = <TFieldValues extends FieldValues>({
   formId,
   dateName,
   allowFutureDates = true,
+  label = 'Date',
 }: DatePickerProps<TFieldValues>) => {
   const [open, setOpen] = useState(false);
 
@@ -44,7 +46,7 @@ export const DatePicker = <TFieldValues extends FieldValues>({
         name={dateName}
         render={({ field, fieldState }) => (
           <Field className="text-foreground">
-            <FieldLabel htmlFor={`${formId}-${dateName}`}>Date</FieldLabel>
+            <FieldLabel htmlFor={`${formId}-${dateName}`}>{label}</FieldLabel>
             <Popover open={open} onOpenChange={setOpen}>
               <PopoverTrigger
                 render={
