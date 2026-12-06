@@ -164,8 +164,8 @@ export const RunningShoeCard = ({ runningShoe }: RunningShoeCardProps) => {
           </form>
         </Dialog>
         <Link
-          to={`/running-shoes/${runningShoe.id}/edit`}
-          aria-label="Edit training session"
+          to={`/settings/gear/${runningShoe.id}/edit`}
+          aria-label="Edit running shoe"
           className={cn(
             buttonVariants({
               variant: 'outline',
