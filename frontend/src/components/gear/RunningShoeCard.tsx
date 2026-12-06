@@ -36,8 +36,8 @@ import { isoDateStringToMonthDayString, toISODateString } from '@/lib/utils';
 import {
   useDeleteRunningShoe,
   useRetireRunningShoe,
-  type RunningShoes,
 } from '@/hooks/useRunningShoes';
+import type { RunningShoes } from '@/types/runningShoes';
 
 interface RunningShoeCardProps {
   runningShoe: RunningShoes;
@@ -138,7 +138,10 @@ export const RunningShoeCard = ({ runningShoe }: RunningShoeCardProps) => {
             />
             <DialogContent showCloseButton={false}>
               <DialogHeader>
-                <DialogTitle>Retire running shoe?</DialogTitle>
+                <DialogTitle>
+                  Retire {runningShoe.nickname ?? ''} {runningShoe.brand}{' '}
+                  {runningShoe.model}?
+                </DialogTitle>
               </DialogHeader>
               <DatePicker
                 dateName="date_retired"
@@ -189,8 +192,8 @@ export const RunningShoeCard = ({ runningShoe }: RunningShoeCardProps) => {
             <AlertDialogHeader>
               <AlertDialogTitle>Delete running shoe?</AlertDialogTitle>
               <AlertDialogDescription>
-                This will permanently delete the running shoe and all of its
-                data.
+                This will permanently delete the {runningShoe.nickname ?? ''}{' '}
+                {runningShoe.brand} {runningShoe.model} and all of its data.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

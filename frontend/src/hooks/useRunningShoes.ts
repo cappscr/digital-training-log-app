@@ -1,15 +1,7 @@
 import useSWR, { mutate } from 'swr';
 import useSWRMutation from 'swr/mutation';
 import { apiClient, type ApiError } from '@/lib/fetcher';
-
-export type RunningShoes = {
-  id: string;
-  brand: string;
-  model: string;
-  nickname: string;
-  date_first_used: string | null;
-  date_retired: string | null;
-};
+import type { RunningShoes } from '@/types/runningShoes';
 
 type RunningShoesResponse = {
   running_shoes: RunningShoes[];

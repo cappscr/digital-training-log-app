@@ -203,7 +203,7 @@ Both forms use the settings page width.
 | Nickname | Text | No |
 | Date first used | Date picker | No |
 
-Brand suggestions are a fixed client list, in this order: Adidas, Altra, ASICS, Brooks, HOKA, Merrell, Mizuno, New Balance, Nike, On, PUMA, rabbit, Salomon, Saucony, Topo Athletic, Tracksmith. The list is not loaded from the API and does not include brands the user typed before.
+Brand suggestions are a fixed client list, in this order: Adidas, Altra, ASICS, Brooks, HOKA, Merrell, Mizuno, New Balance, Nike, On, PUMA, rabbit, Salomon, Saucony, Sketchers, Topo Athletic, Tracksmith, Under Armour. The list is not loaded from the API and does not include brands the user typed before.
 
 Nickname helper text: "Optional. A colorway or other name that tells this pair apart, such as Volt or Race day."
 
