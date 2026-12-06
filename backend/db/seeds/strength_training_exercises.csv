@@ -275,3 +275,14 @@ id,training_session_id,name,sets,reps,weight,weight_unit,bodyweight,position
 274,158,Overhead Press,2,6,60,lbs,,7
 275,158,Single Leg Calf Raises,3,8,40.5,lbs,,8
 276,158,Chin-Ups,1,9,,,TRUE,9
+277,162,Deadlifts,1,6,85,lbs,,1
+278,162,Deadlifts,1,6,115,lbs,,2
+279,162,Deadlifts,1,6,135,lbs,,3
+280,162,Deadlifts,2,5,155,lbs,,4
+281,162,Banded Arm Circles,1,15,, ,TRUE,5
+282,162,Pull-Aparts,1,15,, ,TRUE,6
+283,162,Bench Press,1,6,80,lbs,,7
+284,162,Bench Press,1,6,100,lbs,,8
+285,162,Bench Press,1,6,105,lbs,,9
+286,162,Single Leg Calf Raises,1,8,40.5,lbs,,10
+287,162,Single Leg Calf Raises,2,10,40.5,lbs,,11
