@@ -1,12 +1,14 @@
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
+import { mutate } from 'swr';
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import { RootFormErrorsAlert } from '@/forms/RootFormErrorsAlert';
 import { DatePicker } from '@/forms/DatePicker';
 import {
   Field,
+  FieldDescription,
   FieldError,
   FieldLabel,
   FieldGroup,
@@ -22,8 +24,13 @@ import {
 } from '@/components/ui/autocomplete';
 import { Input } from '@/components/ui/input';
 
+import { UNEXPECTED_ERROR_MESSAGE } from '@/forms/errors';
 import { RUNNING_SHOE_BRANDS } from '@/constants/runningShoes';
 import type { RunningShoes } from '@/types/runningShoes';
+import { apiClient, isApiError } from '@/lib/fetcher';
+import { toSentenceCase } from '@/lib/utils';
+import { successToast } from '@/lib/toasts';
+import { RUNNING_SHOES_KEY } from '@/hooks/useRunningShoes';
 import {
   runningShoeFormSchema,
   type RunningShoeFormValues,
@@ -41,13 +48,47 @@ export const RunningShoeForm = ({
 }: RunningShoeFormProps) => {
   const isEditMode = !!runningShoeToEdit;
 
+  const navigate = useNavigate();
   const form = useForm<RunningShoeFormValues>({
     resolver: zodResolver(runningShoeFormSchema),
     defaultValues: defaultValuesFromRunningShoe(runningShoeToEdit),
   });
 
   async function handleSubmit(data: RunningShoeFormValues) {
-    console.log(data);
+    const runningShoeId = runningShoeToEdit?.id ?? crypto.randomUUID();
+
+    try {
+      await apiClient<{ runningShoe: RunningShoes }>(
+        runningShoeToEdit ? 'PUT' : 'POST',
+        runningShoeToEdit
+          ? `/running_shoes/${runningShoeId}`
+          : '/running_shoes',
+        {
+          running_shoe: {
+            ...data,
+          },
+        },
+      );
+      if (runningShoeToEdit) {
+        await mutate(`/running_shoes/${runningShoeId}`);
+      }
+      await mutate(
+        (key) => typeof key === 'string' && key.startsWith(RUNNING_SHOES_KEY),
+      );
+      successToast('Running shoe updated successfully');
+      navigate('/settings/gear');
+    } catch (apiError) {
+      if (isApiError(apiError) && apiError.status === 422) {
+        const errors = apiError.data?.errors;
+        const field = errors?.[0]?.pointer.replace(/^#\/running_shoe\/?/, '');
+        const message = errors?.[0]
+          ? toSentenceCase([field, errors[0].detail].filter(Boolean).join(' '))
+          : UNEXPECTED_ERROR_MESSAGE;
+        form.setError('root', { message });
+      } else {
+        form.setError('root', { message: UNEXPECTED_ERROR_MESSAGE });
+      }
+    }
   }
 
   return (
@@ -77,7 +118,7 @@ export const RunningShoeForm = ({
                     >
                       <AutocompleteInput
                         id={`${runningShoeFormId}-brand`}
-                        className="w-full max-w-48"
+                        className="w-full max-w-xs"
                         onBlur={field.onBlur}
                       />
 
@@ -108,7 +149,7 @@ export const RunningShoeForm = ({
                     </FieldLabel>
                     <Input
                       id={`${runningShoeFormId}-model`}
-                      className="w-full max-w-48"
+                      className="w-full max-w-xs"
                       value={field.value ?? ''}
                       onBlur={field.onBlur}
                       onChange={field.onChange}
@@ -129,11 +170,15 @@ export const RunningShoeForm = ({
                     </FieldLabel>
                     <Input
                       id={`${runningShoeFormId}-nickname`}
-                      className="w-full max-w-48"
+                      className="w-full max-w-xs"
                       value={field.value ?? ''}
                       onBlur={field.onBlur}
                       onChange={field.onChange}
                     />
+                    <FieldDescription>
+                      Optional. A colorway or other name that tells this pair
+                      apart, such as Volt or Race day.
+                    </FieldDescription>
                     {fieldState.invalid && (
                       <FieldError errors={[fieldState.error]} />
                     )}
@@ -149,7 +194,7 @@ export const RunningShoeForm = ({
               />
               <Field orientation="horizontal">
                 <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {isEditMode ? 'Update' : 'Create'}
+                  {isEditMode ? 'Update Shoe' : 'Add Shoe'}
                 </Button>
                 <Link
                   to="/settings/gear"

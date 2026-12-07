@@ -63,14 +63,14 @@ export const RunningShoeList = () => {
         >
           <CollapsibleTrigger
             render={
-              <div className="flex w-full items-center justify-between">
+              <button className="flex w-full items-center justify-between">
                 <h2 className="text-2xl font-bold">Retired Running Shoes</h2>
                 {isRetiredRunningShoesOpen ? (
                   <ChevronUpIcon className="h-6 w-6" />
                 ) : (
                   <ChevronDownIcon className="h-6 w-6" />
                 )}
-              </div>
+              </button>
             }
           />
           <CollapsibleContent className="flex w-full flex-col gap-3">

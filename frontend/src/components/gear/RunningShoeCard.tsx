@@ -64,6 +64,8 @@ export const RunningShoeCard = ({ runningShoe }: RunningShoeCardProps) => {
     mode: 'onTouched',
   });
 
+  const isRetired = runningShoe.date_retired !== null;
+
   async function onSubmit(data: z.infer<typeof retireShoeFormSchema>) {
     try {
       await retireShoe({
@@ -127,54 +129,58 @@ export const RunningShoeCard = ({ runningShoe }: RunningShoeCardProps) => {
       </div>
 
       <div className="flex flex-row items-center gap-2">
-        <Dialog>
-          <form id={retireFormId} onSubmit={form.handleSubmit(onSubmit)}>
-            <DialogTrigger
-              render={
-                <Button variant="ghost" disabled={isRetiring}>
-                  Retire
-                </Button>
-              }
-            />
-            <DialogContent showCloseButton={false}>
-              <DialogHeader>
-                <DialogTitle>
-                  Retire {runningShoe.nickname ?? ''} {runningShoe.brand}{' '}
-                  {runningShoe.model}?
-                </DialogTitle>
-              </DialogHeader>
-              <DatePicker
-                dateName="date_retired"
-                control={form.control}
-                formId={retireFormId}
-                allowFutureDates={false}
+        {!isRetired && (
+          <Dialog>
+            <form id={retireFormId} onSubmit={form.handleSubmit(onSubmit)}>
+              <DialogTrigger
+                render={
+                  <Button variant="ghost" disabled={isRetiring}>
+                    Retire
+                  </Button>
+                }
               />
-              <DialogFooter>
-                <DialogClose
-                  render={<Button variant="outline">Cancel</Button>}
+              <DialogContent showCloseButton={false}>
+                <DialogHeader>
+                  <DialogTitle>
+                    Retire {runningShoe.nickname ?? ''} {runningShoe.brand}{' '}
+                    {runningShoe.model}?
+                  </DialogTitle>
+                </DialogHeader>
+                <DatePicker
+                  dateName="date_retired"
+                  control={form.control}
+                  formId={retireFormId}
+                  allowFutureDates={false}
                 />
-                <Button type="submit" form={retireFormId}>
-                  {isRetiring && <Spinner data-icon="inline-start" />}
-                  <span id={confirmRetireLabelId}>
-                    {isRetiring ? 'Retiring...' : 'Retire'}
-                  </span>
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </form>
-        </Dialog>
-        <Link
-          to={`/settings/gear/${runningShoe.id}/edit`}
-          aria-label="Edit running shoe"
-          className={cn(
-            buttonVariants({
-              variant: 'outline',
-              size: 'icon',
-            }),
-          )}
-        >
-          <PencilIcon className="text-muted-foreground size-4" />
-        </Link>
+                <DialogFooter>
+                  <DialogClose
+                    render={<Button variant="outline">Cancel</Button>}
+                  />
+                  <Button type="submit" form={retireFormId}>
+                    {isRetiring && <Spinner data-icon="inline-start" />}
+                    <span id={confirmRetireLabelId}>
+                      {isRetiring ? 'Retiring...' : 'Retire'}
+                    </span>
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </form>
+          </Dialog>
+        )}
+        {!isRetired && (
+          <Link
+            to={`/settings/gear/${runningShoe.id}/edit`}
+            aria-label="Edit running shoe"
+            className={cn(
+              buttonVariants({
+                variant: 'outline',
+                size: 'icon',
+              }),
+            )}
+          >
+            <PencilIcon className="text-muted-foreground size-4" />
+          </Link>
+        )}
         <AlertDialog>
           <AlertDialogTrigger
             render={
