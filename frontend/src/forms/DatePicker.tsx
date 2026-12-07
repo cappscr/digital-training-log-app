@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Controller,
   type Control,
   type FieldPath,
   type FieldValues,
 } from 'react-hook-form';
+import type { Matcher } from 'react-day-picker';
 import { format } from 'date-fns';
 import { ChevronDownIcon } from 'lucide-react';
 
@@ -27,6 +28,7 @@ interface DatePickerProps<TFieldValues extends FieldValues> {
   formId: string;
   dateName: FieldPath<TFieldValues>;
   allowFutureDates?: boolean;
+  fromDate?: Date;
   label?: string;
 }
 
@@ -34,10 +36,24 @@ export const DatePicker = <TFieldValues extends FieldValues>({
   control,
   formId,
   dateName,
+  fromDate,
   allowFutureDates = true,
   label = 'Date',
 }: DatePickerProps<TFieldValues>) => {
   const [open, setOpen] = useState(false);
+  const disabled = useMemo(() => {
+    const matchers: Matcher[] = [];
+
+    if (fromDate) {
+      matchers.push({ before: fromDate });
+    }
+
+    if (!allowFutureDates) {
+      matchers.push({ after: new Date() });
+    }
+
+    return matchers.length > 0 ? matchers : undefined;
+  }, [fromDate, allowFutureDates]);
 
   return (
     <FieldGroup className="max-w-xs flex-row">
@@ -70,9 +86,7 @@ export const DatePicker = <TFieldValues extends FieldValues>({
                   captionLayout="dropdown"
                   defaultMonth={field.value}
                   endMonth={allowFutureDates ? undefined : new Date()}
-                  disabled={
-                    allowFutureDates ? undefined : { after: new Date() }
-                  }
+                  disabled={disabled}
                   onSelect={(date) => {
                     field.onChange(date);
                     setOpen(false);

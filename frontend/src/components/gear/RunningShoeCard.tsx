@@ -32,7 +32,11 @@ import { Spinner } from '@/components/ui/spinner';
 import { Trash, PencilIcon } from 'lucide-react';
 import { isApiError } from '@/lib/fetcher';
 import { errorToast } from '@/lib/toasts';
-import { isoDateStringToMonthDayString, toISODateString } from '@/lib/utils';
+import {
+  isoDateStringToMonthDayString,
+  parseISODate,
+  toISODateString,
+} from '@/lib/utils';
 import {
   useDeleteRunningShoe,
   useRetireRunningShoe,
@@ -150,6 +154,11 @@ export const RunningShoeCard = ({ runningShoe }: RunningShoeCardProps) => {
                   dateName="date_retired"
                   control={form.control}
                   formId={retireFormId}
+                  fromDate={
+                    runningShoe.date_first_used
+                      ? parseISODate(runningShoe.date_first_used)
+                      : undefined
+                  }
                   allowFutureDates={false}
                 />
                 <DialogFooter>

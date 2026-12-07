@@ -65,6 +65,7 @@ export const RunningShoeForm = ({
           : '/running_shoes',
         {
           running_shoe: {
+            id: runningShoeId,
             ...data,
           },
         },
