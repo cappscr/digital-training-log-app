@@ -147,7 +147,7 @@ The group starts expanded when the route is under `/settings`.
 | --- | --- |
 | `/settings` | Settings → General |
 | `/settings/gear` | Settings → Gear |
-| `/settings/gear/new` | Settings → Gear → New shoe |
+| `/settings/gear/new` | Settings → Gear → Add shoe |
 | `/settings/gear/:id/edit` | Settings → Gear → Edit shoe |
 
 Settings links to `/settings`. Gear links to `/settings/gear`. The last crumb is not a link. On a narrow screen, render only the last crumb.
@@ -158,7 +158,7 @@ Signed-out visits to the three Gear routes redirect to `/login`.
 
 ### Gear list
 
-Match the training-sessions list width. The document title and heading are Gear. One sentence under the heading: shoes you can attach to runs later. This page does not show mileage.
+The document title and heading are Gear. One sentence under the heading: shoes you can attach to runs later. This page does not show mileage.
 
 Two sections, both always rendered.
 
@@ -193,8 +193,6 @@ Cancel closes the dialog without a request. Retire sends the retirement request.
 Title: Delete shoe. Body names the shoe and says the delete cannot be undone. Cancel closes the dialog. Delete sends the request and uses the destructive button. Disable it while the request is in flight. On success, close the dialog, remove the row, and show a success toast. On failure, keep the dialog open and show the error.
 
 ### Create and edit form
-
-Both forms use the settings page width.
 
 | Field | Control | Required |
 | --- | --- | --- |

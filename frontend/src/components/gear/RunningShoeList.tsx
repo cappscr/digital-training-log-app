@@ -78,7 +78,7 @@ export const RunningShoeList = () => {
               <EmptyRunningShoes activeOrRetired="retired" />
             )}
             {!isLoading &&
-              activeRunningShoes.length > 0 &&
+              retiredRunningShoes.length > 0 &&
               retiredRunningShoes.map((shoe) => (
                 <RunningShoeCard key={shoe.id} runningShoe={shoe} />
               ))}

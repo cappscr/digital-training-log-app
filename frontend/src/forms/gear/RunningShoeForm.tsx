@@ -76,7 +76,9 @@ export const RunningShoeForm = ({
       await mutate(
         (key) => typeof key === 'string' && key.startsWith(RUNNING_SHOES_KEY),
       );
-      successToast('Running shoe updated successfully');
+      successToast(
+        `Running shoe ${isEditMode ? 'updated' : 'added'} successfully`,
+      );
       navigate('/settings/gear');
     } catch (apiError) {
       if (isApiError(apiError) && apiError.status === 422) {
@@ -195,7 +197,7 @@ export const RunningShoeForm = ({
               />
               <Field orientation="horizontal">
                 <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {isEditMode ? 'Update Shoe' : 'Add Shoe'}
+                  {isEditMode ? 'Save Shoe' : 'Add Shoe'}
                 </Button>
                 <Link
                   to="/settings/gear"

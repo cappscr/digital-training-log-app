@@ -31,7 +31,7 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { Trash, PencilIcon } from 'lucide-react';
 import { isApiError } from '@/lib/fetcher';
-import { errorToast } from '@/lib/toasts';
+import { errorToast, successToast } from '@/lib/toasts';
 import {
   isoDateStringToMonthDayString,
   parseISODate,
@@ -75,6 +75,7 @@ export const RunningShoeCard = ({ runningShoe }: RunningShoeCardProps) => {
       await retireShoe({
         date_retired: toISODateString(data.date_retired),
       });
+      successToast('Running shoe retired successfully');
     } catch (apiError) {
       if (isApiError(apiError) && apiError.status === 404) {
         errorToast('Running shoe not found');
@@ -87,6 +88,7 @@ export const RunningShoeCard = ({ runningShoe }: RunningShoeCardProps) => {
   const handleDelete = async () => {
     try {
       await deleteShoe();
+      successToast('Running shoe deleted successfully');
     } catch (apiError) {
       if (isApiError(apiError) && apiError.status === 404) {
         errorToast('Running shoe not found');
@@ -111,12 +113,11 @@ export const RunningShoeCard = ({ runningShoe }: RunningShoeCardProps) => {
           </span>
 
           <div className="flex flex-row items-center gap-1">
-            {runningShoe.date_first_used && (
-              <span className="text-muted-foreground text-xs sm:text-sm">
-                First used{' '}
-                {isoDateStringToMonthDayString(runningShoe.date_first_used)}
-              </span>
-            )}
+            <span className="text-muted-foreground text-xs sm:text-sm">
+              {runningShoe.date_first_used
+                ? `First used ${isoDateStringToMonthDayString(runningShoe.date_first_used)}`
+                : 'Not used yet'}
+            </span>
             {runningShoe.date_first_used && runningShoe.date_retired && (
               <span className="text-muted-foreground text-xs sm:text-sm">
                 &middot;
@@ -165,7 +166,11 @@ export const RunningShoeCard = ({ runningShoe }: RunningShoeCardProps) => {
                   <DialogClose
                     render={<Button variant="outline">Cancel</Button>}
                   />
-                  <Button type="submit" form={retireFormId}>
+                  <Button
+                    type="submit"
+                    form={retireFormId}
+                    disabled={isRetiring}
+                  >
                     {isRetiring && <Spinner data-icon="inline-start" />}
                     <span id={confirmRetireLabelId}>
                       {isRetiring ? 'Retiring...' : 'Retire'}
@@ -209,6 +214,7 @@ export const RunningShoeCard = ({ runningShoe }: RunningShoeCardProps) => {
               <AlertDialogDescription>
                 This will permanently delete the {runningShoe.nickname ?? ''}{' '}
                 {runningShoe.brand} {runningShoe.model} and all of its data.
+                This action cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

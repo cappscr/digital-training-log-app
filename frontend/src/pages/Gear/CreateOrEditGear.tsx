@@ -9,11 +9,11 @@ export const CreateOrEditGearPage = () => {
   const isEditMode = !!gearId;
   const { runningShoe, isLoading, error } = useRunningShoe(gearId);
 
+  if (error) return <div>Error: {error.message}</div>;
+
   if (isEditMode && !isLoading && runningShoe?.date_retired !== null) {
     return <Navigate to="/settings/gear" replace />;
   }
-
-  if (error) return <div>Error: {error.message}</div>;
 
   return (
     <section className="mx-auto my-4 w-full max-w-md px-4">
