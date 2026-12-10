@@ -1,7 +1,7 @@
 ---
 title: training gear - running shoes
 author: Chris Capps
-status: proposed
+status: implemented
 issues:
   - 181
 ---
