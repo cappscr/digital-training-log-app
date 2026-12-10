@@ -15,6 +15,8 @@ import { Layout } from './layouts/Layout';
 import { RootLayout } from './layouts/RootLayout';
 
 import { UserSettingsPage } from './pages/UserSettings';
+import { GearPage } from './pages/Gear';
+import { CreateOrEditGearPage } from './pages/Gear/CreateOrEditGear';
 import { TrainingSessionsPage } from './pages/TrainingSessions';
 import { CreateOrEditTrainingSessionPage } from './pages/TrainingSessions/CreateOrEditTrainingSession';
 
@@ -107,7 +109,42 @@ export const router = createBrowserRouter([
             Component: UserSettingsPage,
             path: '/settings',
             handle: {
-              breadcrumbs: [{ label: 'Settings' }],
+              breadcrumbs: [
+                { label: 'Settings', to: '/settings' },
+                { label: 'General' },
+              ],
+            },
+          },
+          {
+            Component: GearPage,
+            path: '/settings/gear',
+            handle: {
+              breadcrumbs: [
+                { label: 'Settings', to: '/settings' },
+                { label: 'Gear' },
+              ],
+            },
+          },
+          {
+            Component: CreateOrEditGearPage,
+            path: '/settings/gear/new',
+            handle: {
+              breadcrumbs: [
+                { label: 'Settings', to: '/settings' },
+                { label: 'Gear', to: '/settings/gear' },
+                { label: 'Add shoe' },
+              ],
+            },
+          },
+          {
+            Component: CreateOrEditGearPage,
+            path: '/settings/gear/:gearId/edit',
+            handle: {
+              breadcrumbs: [
+                { label: 'Settings', to: '/settings' },
+                { label: 'Gear', to: '/settings/gear' },
+                { label: 'Edit shoe' },
+              ],
             },
           },
           {

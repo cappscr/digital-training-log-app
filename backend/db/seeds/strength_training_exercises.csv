@@ -241,3 +241,48 @@ id,training_session_id,name,sets,reps,weight,weight_unit,bodyweight,position
 240,144,Pull-Aparts,1,12,,,TRUE,5
 241,144,Single Leg Calf Raises,3,9,33,lbs,,6
 242,144,Chin-Ups,1,10,,,TRUE,7
+243,148,Squats,1,6,65,lbs,,1
+244,148,Squats,1,6,85,lbs,,2
+245,148,Squats,1,6,100,lbs,,3
+246,148,Squats,1,6,105,lbs,,4
+247,148,Banded Arm Circles,1,14,,,TRUE,5
+248,148,Pull-Aparts,1,14,,,TRUE,6
+249,148,Overhead Press,2,6,60,lbs,,7
+250,148,Single Leg Calf Raises,3,10,33,lbs,,8
+251,151,Split Squats,1,8,50,lbs,,1
+252,151,Split Squats,1,7,65,lbs,,2
+253,151,Banded Arm Circles,1,15,,,TRUE,3
+254,151,Pull-Aparts,1,15,,,TRUE,4
+255,151,RDLs,2,5,90,lbs,,5
+256,151,Single Leg Calf Raises,3,8,38,lbs,,6
+257,151,Chin-Ups,1,9,,,TRUE,7
+258,155,Deadlifts,1,6,85,lbs,,1
+259,155,Deadlifts,1,5,115,lbs,,2
+260,155,Deadlifts,1,6,130,lbs,,3
+261,155,Deadlifts,2,5,145,lbs,,4
+262,155,Bench Press,1,6,75,lbs,,5
+263,155,Bench Press,1,6,90,lbs,,6
+264,155,Bench Press,2,6,100,lbs,,7
+265,155,Single Leg Calf Raises,1,8,38,lbs,,8
+266,155,Single Leg Calf Raises,2,8,40.5,lbs,,9
+267,155,Pull-Ups,1,7,,,TRUE,10
+268,158,Squats,1,6,65,lbs,,1
+269,158,Squats,1,6,80,lbs,,2
+270,158,Squats,1,5,95,lbs,,3
+271,158,Squats,1,6,105,lbs,,4
+272,158,Squats,1,6,110,lbs,,5
+273,158,Overhead Press,1,6,50,lbs,,6
+274,158,Overhead Press,2,6,60,lbs,,7
+275,158,Single Leg Calf Raises,3,8,40.5,lbs,,8
+276,158,Chin-Ups,1,9,,,TRUE,9
+277,162,Deadlifts,1,6,85,lbs,,1
+278,162,Deadlifts,1,6,115,lbs,,2
+279,162,Deadlifts,1,6,135,lbs,,3
+280,162,Deadlifts,2,5,155,lbs,,4
+281,162,Banded Arm Circles,1,15,, ,TRUE,5
+282,162,Pull-Aparts,1,15,, ,TRUE,6
+283,162,Bench Press,1,6,80,lbs,,7
+284,162,Bench Press,1,6,100,lbs,,8
+285,162,Bench Press,1,6,105,lbs,,9
+286,162,Single Leg Calf Raises,1,8,40.5,lbs,,10
+287,162,Single Leg Calf Raises,2,10,40.5,lbs,,11

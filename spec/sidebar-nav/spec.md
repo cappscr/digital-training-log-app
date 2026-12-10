@@ -72,9 +72,10 @@ Under that, a Log session button links to `/training-sessions/new`. It is an act
 | Log a session | — | `/training-sessions/new` |
 | Calculators | Pace calculator | The group toggles its children. |
 | Pace calculator | — | `/calculators/pace-calculator` |
-| Settings | — | `/settings` |
+| General Settings | — | `/settings` |
+| Gear | — | `/settings/gear` |
 
-Training Sessions and Calculators are collapsible groups. Settings is a single link, with no children and no disclosure control. Do not render Templates or any disabled placeholder.
+Training Sessions, Calculators, and Settings are collapsible groups. Do not render Templates or any disabled placeholder.
 
 The group that contains the current route starts expanded. The other group starts collapsed.
 
