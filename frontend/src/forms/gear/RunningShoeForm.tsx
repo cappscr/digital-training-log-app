@@ -28,7 +28,7 @@ import { UNEXPECTED_ERROR_MESSAGE } from '@/forms/errors';
 import { RUNNING_SHOE_BRANDS } from '@/constants/runningShoes';
 import type { RunningShoes } from '@/types/runningShoes';
 import { apiClient, isApiError } from '@/lib/fetcher';
-import { toSentenceCase } from '@/lib/utils';
+import { toSentenceCase, toISODateString } from '@/lib/utils';
 import { successToast } from '@/lib/toasts';
 import { RUNNING_SHOES_KEY } from '@/hooks/useRunningShoes';
 import {
@@ -65,8 +65,11 @@ export const RunningShoeForm = ({
           : '/running_shoes',
         {
           running_shoe: {
-            id: runningShoeId,
             ...data,
+            id: runningShoeId,
+            date_first_used: data.date_first_used
+              ? toISODateString(data.date_first_used)
+              : null,
           },
         },
       );

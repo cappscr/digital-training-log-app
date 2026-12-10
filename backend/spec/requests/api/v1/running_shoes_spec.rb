@@ -4,7 +4,7 @@ RSpec.describe "Running Shoes", type: :request do
   # index
   describe "GET /api/v1/running_shoes" do
     let(:user) { create(:user, :activated) }
-    let(:other_user) { create(:user, :activated, email: "other@example.com") }
+    let!(:other_user) { create(:user, :activated, email: "other@example.com") }
 
     let(:daily_trainers) { create(:running_shoe, user: user) }
     let(:race_day_shoe) { create(:running_shoe, user: user, brand: "PUMA", model: "Fast-R") }
@@ -86,7 +86,7 @@ RSpec.describe "Running Shoes", type: :request do
   # create
   describe "POST /api/v1/running_shoes" do
     let(:user) { create(:user, :activated) }
-    let(:other_user) { create(:user, :activated, email: "other@example.com") }
+    let!(:other_user) { create(:user, :activated, email: "other@example.com") }
 
     context "when logged in" do
       let(:auth_headers) { { "Authorization" => "Bearer #{access_token}" } }
@@ -172,7 +172,7 @@ RSpec.describe "Running Shoes", type: :request do
 
           parsed_body = JSON.parse(response.body)
           expect(parsed_body["errors"]).to include(
-            "detail" => "Must be less than or equal to #{Date.today.strftime("%Y-%m-%d")}",
+            "detail" => "Must be less than or equal to #{Date.current.strftime("%Y-%m-%d")}",
             "pointer" => "#/running_shoe/date_first_used"
           )
         end
@@ -189,7 +189,7 @@ RSpec.describe "Running Shoes", type: :request do
             expect(response).to have_http_status(:created)
 
             parsed_body = JSON.parse(response.body)
-            expect(parsed_body["date_retired"]).to be_nil
+            expect(parsed_body["running_shoe"]["date_retired"]).to be_nil
         end
       end
 
@@ -329,7 +329,7 @@ RSpec.describe "Running Shoes", type: :request do
 
           parsed_body = JSON.parse(response.body)
           expect(parsed_body["errors"]).to include(
-            "detail" => "Must be less than or equal to #{Date.today.strftime("%Y-%m-%d")}",
+            "detail" => "Must be less than or equal to #{Date.current.strftime("%Y-%m-%d")}",
             "pointer" => "#/running_shoe/date_first_used"
           )
         end
@@ -457,6 +457,21 @@ RSpec.describe "Running Shoes", type: :request do
         end
       end
 
+      context "with an invalid date_retired param" do
+        it "does not retire the shoe and returns a 422 Unprocessable Content error" do
+          expect {
+            post retirement_api_v1_running_shoe_path(daily_trainers.id), params: { retirement: { date_retired: "invalid" } }, headers: auth_headers
+          }.not_to change { daily_trainers.reload.attributes }
+          expect(response).to have_http_status(:unprocessable_content)
+
+        parsed_body = JSON.parse(response.body)
+        expect(parsed_body["errors"]).to include(
+          "detail" => "Must be a valid date",
+          "pointer" => "#/retirement/date_retired"
+        )
+        end
+      end
+
       context "with an invalid future dated date_retired" do
         it "does not retire the shoe and returns a 422 Unprocessable Content error" do
           expect {
@@ -466,7 +481,7 @@ RSpec.describe "Running Shoes", type: :request do
 
           parsed_body = JSON.parse(response.body)
           expect(parsed_body["errors"]).to include(
-            "detail" => "Must be less than or equal to #{Date.today.strftime("%Y-%m-%d")}",
+            "detail" => "Must be less than or equal to #{Date.current.strftime("%Y-%m-%d")}",
             "pointer" => "#/retirement/date_retired"
           )
         end
@@ -493,6 +508,12 @@ RSpec.describe "Running Shoes", type: :request do
             post retirement_api_v1_running_shoe_path(retired_shoe.id), params: { retirement: { date_retired: Date.today } }, headers: auth_headers
           }.not_to change { retired_shoe.reload.attributes }
           expect(response).to have_http_status(:unprocessable_content)
+
+          parsed_body = JSON.parse(response.body)
+          expect(parsed_body["errors"]).to include(
+            "detail" => "Running shoe is already retired",
+            "pointer" => "#/retirement"
+          )
         end
       end
 

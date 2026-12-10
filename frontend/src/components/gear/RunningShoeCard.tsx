@@ -47,8 +47,8 @@ interface RunningShoeCardProps {
   runningShoe: RunningShoes;
 }
 
-const UNEXPECTED_ERROR_MESSAGE =
-  'An unexpected error occurred while deleting the running shoe, please try again later.';
+const generateUnexpectedErrorMessage = (action: 'deleting' | 'retiring') =>
+  `An unexpected error occurred while ${action} the running shoe, please try again later.`;
 
 const retireShoeFormSchema = z.object({
   date_retired: z.date(),
@@ -80,7 +80,7 @@ export const RunningShoeCard = ({ runningShoe }: RunningShoeCardProps) => {
       if (isApiError(apiError) && apiError.status === 404) {
         errorToast('Running shoe not found');
       } else {
-        errorToast(UNEXPECTED_ERROR_MESSAGE);
+        errorToast(generateUnexpectedErrorMessage('retiring'));
       }
     }
   }
@@ -93,7 +93,7 @@ export const RunningShoeCard = ({ runningShoe }: RunningShoeCardProps) => {
       if (isApiError(apiError) && apiError.status === 404) {
         errorToast('Running shoe not found');
       } else {
-        errorToast(UNEXPECTED_ERROR_MESSAGE);
+        errorToast(generateUnexpectedErrorMessage('deleting'));
       }
     }
   };
@@ -199,7 +199,7 @@ export const RunningShoeCard = ({ runningShoe }: RunningShoeCardProps) => {
           <AlertDialogTrigger
             render={
               <Button
-                aria-label="Delete training session"
+                aria-label="Delete running shoe"
                 size="icon"
                 variant="outline"
                 disabled={isDeleting}

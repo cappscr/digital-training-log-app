@@ -72,7 +72,7 @@ Under that, a Log session button links to `/training-sessions/new`. It is an act
 | Log a session | — | `/training-sessions/new` |
 | Calculators | Pace calculator | The group toggles its children. |
 | Pace calculator | — | `/calculators/pace-calculator` |
-| General Settings | — | `/settings/general` |
+| General Settings | — | `/settings` |
 | Gear | — | `/settings/gear` |
 
 Training Sessions, Calculators, and Settings are collapsible groups. Do not render Templates or any disabled placeholder.

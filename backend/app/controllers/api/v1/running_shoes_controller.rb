@@ -33,8 +33,21 @@ module Api
 
       def retire
         @running_shoe = current_user.running_shoes.find(params[:id])
-        return render json: { detail: "Running shoe is already retired" }, status: :unprocessable_content if @running_shoe.retired?
+        return render_problem_detail(ValidationError.new(
+          detail: "Running shoe is already retired",
+          instance: request.path,
+          errors: [ { detail: "Running shoe is already retired", pointer: "#/retirement" } ]
+        )) if @running_shoe.retired?
         return render json: { errors: [ { pointer: "#/retirement/date_retired", detail: "Can't be blank" } ] }, status: :unprocessable_content if running_shoe_retire_params[:date_retired].blank?
+      begin
+        Date.iso8601(running_shoe_retire_params[:date_retired])
+      rescue Date::Error
+        raise ValidationError.new(
+          detail: "Must be a valid date",
+          instance: request.path,
+          errors: [ { detail: "Must be a valid date", pointer: "#/retirement/date_retired" } ]
+        )
+      end
         @running_shoe.update!(running_shoe_retire_params)
         render json: @running_shoe, serializer: RunningShoeSerializer, status: :ok
       rescue ActiveRecord::RecordInvalid => error
