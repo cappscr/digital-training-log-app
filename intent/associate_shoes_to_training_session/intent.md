@@ -29,10 +29,12 @@ Users can add segments to their training sessions that detail which shoe or shoe
 - Updating the shoe's `date_first_used` if the current `date_first_used` is `null`
 - Updating the date on a training session would only update the `date_first_used` on the shoe if the new date is earlier than the current value; however
 - A session can still be saved with zero shoe rows
+- Session and shoe must belong to the same user
+- Shoes will need to be queried by active as of the date of the session
 
 ## UX
 
-The shoe fields should render for all sport types. The shoe fields present an autocomplete listing the user's current shoes; however, unlike existing autocompletes in the app the selected value must already be a pair of shoes. The form should fail validation if the user enters a pair of shoes that hasn't been saved yet. Similar to exercises and sets in the strength training fields there should be a button that allows users to add additional shoes to a training session. The form should also default to "No shoes", which means zero rows and is a valid condition.
+The shoe fields should render for all sport types. The shoe fields present an autocomplete listing the user's active (non-retired) shoes; however, unlike existing autocompletes in the app the selected value must already be a pair of shoes. The form should fail validation if the user enters a pair of shoes that hasn't been saved yet. Similar to exercises and sets in the strength training fields there should be a button that allows users to add additional shoes to a training session. The form should also default to "No shoes", which means zero rows and is a valid condition.
 
 ## Out of scope
 
