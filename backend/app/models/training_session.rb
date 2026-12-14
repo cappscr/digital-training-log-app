@@ -6,13 +6,14 @@ class TrainingSession < ApplicationRecord
     CrossTrainingSession
     StrengthTrainingSession
   ], dependent: :destroy, inverse_of: :training_session, autosave: true, validate: false
-  has_many :shoes_used, class_name: "TrainingSessionShoe", dependent: :destroy
+  has_many :shoes_used, class_name: "TrainingSessionShoe", dependent: :destroy, autosave: true
   has_many :shoes, through: :shoes_used, source: :running_shoe
 
   enum :location_type, { outdoor: "outdoor", indoor: "indoor" }
 
   validate :sport_details_must_be_valid
   validate :shoe_distances_fit_session
+  validate :shoes_belong_to_user
   validates :session_date, presence: true
   validates :duration_seconds, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
 
@@ -66,5 +67,14 @@ class TrainingSession < ApplicationRecord
     return if rows.sum(&:distance) <= sport_details.distance
 
     errors.add(:shoes_used, "distance total cannot be greater than the session distance")
+  end
+
+  def shoes_belong_to_user
+    shoes_used.each do |shoe_used|
+      unless shoe_used.running_shoe.user == user
+        errors.add(:shoes_used, "must belong to the user")
+        return
+      end
+    end
   end
 end
