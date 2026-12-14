@@ -133,6 +133,19 @@ RSpec.describe TrainingSession, type: :model do
       expect(training_session).not_to be_valid
       expect(training_session.errors.full_messages).to include("Shoes used must belong to the user")
     end
+
+    it "validates that the shoes were active during the session" do
+      training_session = create(:training_session)
+      training_session.shoes_used.build(
+        running_shoe: create(:running_shoe, user: training_session.user, date_retired: 3.days.ago),
+        distance: 5,
+        distance_unit: "mi",
+        position: 1
+      )
+
+      expect(training_session).not_to be_valid
+      expect(training_session.errors.full_messages).to include("Shoes used must be active during the session")
+    end
   end
 
   describe "duration" do

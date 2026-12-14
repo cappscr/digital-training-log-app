@@ -14,6 +14,7 @@ class TrainingSession < ApplicationRecord
   validate :sport_details_must_be_valid
   validate :shoe_distances_fit_session
   validate :shoes_belong_to_user
+  validate :shoes_were_active_during_session
   validates :session_date, presence: true
   validates :duration_seconds, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
 
@@ -73,6 +74,16 @@ class TrainingSession < ApplicationRecord
     shoes_used.each do |shoe_used|
       unless shoe_used.running_shoe.user == user
         errors.add(:shoes_used, "must belong to the user")
+        return
+      end
+    end
+  end
+
+  def shoes_were_active_during_session
+    shoes_used.each do |shoe_used|
+      next if shoe_used.running_shoe.date_retired.blank?
+      unless shoe_used.running_shoe.date_retired >= session_date
+        errors.add(:shoes_used, "must be active during the session")
         return
       end
     end
