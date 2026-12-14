@@ -80,6 +80,43 @@ RSpec.describe TrainingSession, type: :model do
       expect(training_session).not_to be_valid
       expect(training_session.errors.full_messages).to include("Session date can't be blank")
     end
+
+    it "validates the shoe distances fit the session distance" do
+      running_training_session = create(:training_session)
+      running_training_session.shoes_used.build(
+        running_shoe: create(:running_shoe, user: running_training_session.user),
+        distance: 10,
+        distance_unit: "mi",
+        position: 1
+      )
+      expect(running_training_session).not_to be_valid
+      expect(running_training_session.errors.full_messages).to include("Shoes used distance total cannot be greater than the session distance")
+    end
+
+    it "validates that a session with no distance cannot have shoe distances" do
+      strength_training_session = create(:training_session, :strength_training)
+      strength_training_session.shoes_used.build(
+        running_shoe: create(:running_shoe, user: strength_training_session.user),
+        distance: 10,
+        distance_unit: "mi",
+        position: 1
+      )
+      expect(strength_training_session).not_to be_valid
+      expect(strength_training_session.errors.full_messages).to include("Shoes used cannot include a distance when the session has no distance")
+    end
+
+    it "validates that the shoe distances fit the session distance unit" do
+      running_training_session = create(:training_session)
+      running_training_session.shoes_used.build(
+        running_shoe: create(:running_shoe, user: running_training_session.user),
+        distance: 10,
+        distance_unit: "km",
+        position: 1
+      )
+
+      expect(running_training_session).not_to be_valid
+      expect(running_training_session.errors.full_messages).to include("Shoes used distance unit must match the session")
+    end
   end
 
   describe "duration" do
