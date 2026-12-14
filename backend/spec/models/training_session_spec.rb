@@ -63,6 +63,9 @@ RSpec.describe TrainingSession, type: :model do
   end
 
   describe "validations" do
+    let(:other_user) { create(:user, email: "other@example.com") }
+    let(:other_user_shoe) { create(:running_shoe, user: other_user) }
+
     it "validates the duration_seconds" do
       training_session = build(:training_session, duration_seconds: -1)
       expect(training_session).not_to be_valid
@@ -116,6 +119,19 @@ RSpec.describe TrainingSession, type: :model do
 
       expect(running_training_session).not_to be_valid
       expect(running_training_session.errors.full_messages).to include("Shoes used distance unit must match the session")
+    end
+
+    it "validates that the shoes belong to the user" do
+      training_session = create(:training_session)
+      training_session.shoes_used.build(
+        running_shoe: other_user_shoe,
+        distance: 5,
+        distance_unit: "mi",
+        position: 1
+      )
+
+      expect(training_session).not_to be_valid
+      expect(training_session.errors.full_messages).to include("Shoes used must belong to the user")
     end
   end
 
