@@ -9,8 +9,8 @@ class CreateTrainingSessionShoes < ActiveRecord::Migration[8.1]
 
       t.timestamps
 
-      t.index [:training_session_id, :running_shoe_id], unique: true
-      t.index [:training_session_id, :position], unique: true
+      t.index [ :training_session_id, :running_shoe_id ], unique: true
+      t.index [ :training_session_id, :position ], unique: true
     end
   end
 end
