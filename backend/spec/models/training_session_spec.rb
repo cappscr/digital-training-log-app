@@ -63,6 +63,9 @@ RSpec.describe TrainingSession, type: :model do
   end
 
   describe "validations" do
+    let(:other_user) { create(:user, email: "other@example.com") }
+    let(:other_user_shoe) { create(:running_shoe, user: other_user) }
+
     it "validates the duration_seconds" do
       training_session = build(:training_session, duration_seconds: -1)
       expect(training_session).not_to be_valid
@@ -79,6 +82,69 @@ RSpec.describe TrainingSession, type: :model do
       training_session = build(:training_session, session_date: nil)
       expect(training_session).not_to be_valid
       expect(training_session.errors.full_messages).to include("Session date can't be blank")
+    end
+
+    it "validates the shoe distances fit the session distance" do
+      running_training_session = create(:training_session)
+      running_training_session.shoes_used.build(
+        running_shoe: create(:running_shoe, user: running_training_session.user),
+        distance: 10,
+        distance_unit: "mi",
+        position: 1
+      )
+      expect(running_training_session).not_to be_valid
+      expect(running_training_session.errors.full_messages).to include("Shoes used distance total cannot be greater than the session distance")
+    end
+
+    it "validates that a session with no distance cannot have shoe distances" do
+      strength_training_session = create(:training_session, :strength_training)
+      strength_training_session.shoes_used.build(
+        running_shoe: create(:running_shoe, user: strength_training_session.user),
+        distance: 10,
+        distance_unit: "mi",
+        position: 1
+      )
+      expect(strength_training_session).not_to be_valid
+      expect(strength_training_session.errors.full_messages).to include("Shoes used cannot include a distance when the session has no distance")
+    end
+
+    it "validates that the shoe distances fit the session distance unit" do
+      running_training_session = create(:training_session)
+      running_training_session.shoes_used.build(
+        running_shoe: create(:running_shoe, user: running_training_session.user),
+        distance: 10,
+        distance_unit: "km",
+        position: 1
+      )
+
+      expect(running_training_session).not_to be_valid
+      expect(running_training_session.errors.full_messages).to include("Shoes used distance unit must match the session")
+    end
+
+    it "validates that the shoes belong to the user" do
+      training_session = create(:training_session)
+      training_session.shoes_used.build(
+        running_shoe: other_user_shoe,
+        distance: 5,
+        distance_unit: "mi",
+        position: 1
+      )
+
+      expect(training_session).not_to be_valid
+      expect(training_session.errors.full_messages).to include("Shoes used must belong to the user")
+    end
+
+    it "validates that the shoes were active during the session" do
+      training_session = create(:training_session)
+      training_session.shoes_used.build(
+        running_shoe: create(:running_shoe, user: training_session.user, date_retired: 3.days.ago),
+        distance: 5,
+        distance_unit: "mi",
+        position: 1
+      )
+
+      expect(training_session).not_to be_valid
+      expect(training_session.errors.full_messages).to include("Shoes used must be active during the session")
     end
   end
 
