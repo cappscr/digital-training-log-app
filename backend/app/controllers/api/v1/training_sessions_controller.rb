@@ -83,33 +83,9 @@ module Api
             :duration_seconds,
             :location_type,
             :notes,
-            weather_conditions: [
-              :id,
-              :temperature,
-              :temperature_unit,
-              :humidity,
-              :conditions
-            ],
             sport_details: [
               :id,
-              :kind,
-              :activity,
-              :distance,
-              :distance_unit,
-              :elevation_gain,
-              :elevation_unit,
-              :average_cadence,
-              :average_heart_rate,
-              exercises: [ [
-                :id,
-                :name,
-                :sets,
-                :reps,
-                :weight,
-                :weight_unit,
-                :bodyweight,
-                :position
-              ] ]
+              :kind
             ]
           ]
         )
@@ -123,31 +99,6 @@ module Api
             :duration_seconds,
             :location_type,
             :notes,
-            weather_conditions: [
-              :temperature,
-              :temperature_unit,
-              :humidity,
-              :conditions
-            ],
-            sport_details: [
-              :activity,
-              :distance,
-              :distance_unit,
-              :elevation_gain,
-              :elevation_unit,
-              :average_cadence,
-              :average_heart_rate,
-              exercises: [ [
-                :id,
-                :name,
-                :sets,
-                :reps,
-                :weight,
-                :weight_unit,
-                :bodyweight,
-                :position
-              ] ]
-            ]
           ]
         )
       end
