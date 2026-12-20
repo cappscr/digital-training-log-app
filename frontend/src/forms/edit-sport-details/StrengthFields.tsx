@@ -13,8 +13,8 @@ import { StrengthTrainingExerciseGroup } from './StrengthTrainingExerciseGroup';
 import type {
   LogTrainingSessionFormValues,
   StrengthFormValues,
-} from './logTrainingSessionSchemas';
-import { blankStrengthExerciseScheme } from './logTrainingSessionDefaultValues';
+} from '../log-training-session/logTrainingSessionSchemas';
+import { blankStrengthExerciseScheme } from '../log-training-session/logTrainingSessionDefaultValues';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 
 interface StrengthFieldsProps {

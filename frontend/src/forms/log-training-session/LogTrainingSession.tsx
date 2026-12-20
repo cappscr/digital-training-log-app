@@ -16,10 +16,10 @@ import { DurationInput } from '../DurationInput';
 import { IndoorOrOutdoorSelector } from '../IndoorOrOutdoorSelector';
 import { RootFormErrorsAlert } from '../RootFormErrorsAlert';
 import { SportSelectorField } from '../SportSelectorField';
-import { RunningFields } from './RunningFields';
-import { CrossTrainingFields } from './CrossTrainingFields';
-import { StrengthFields } from './StrengthFields';
-import { WeatherFields } from './WeatherFields';
+import { RunningFields } from '../edit-sport-details/RunningFields';
+import { CrossTrainingFields } from '../edit-sport-details/CrossTrainingFields';
+import { StrengthFields } from '../edit-sport-details/StrengthFields';
+import { WeatherFields } from '../weather-details/WeatherFields';
 import {
   logTrainingSessionFormSchema,
   type LogTrainingSessionFormValues,

@@ -10,7 +10,7 @@ import { formatPace, parseDuration } from '@/lib/utils';
 import type {
   DefaultUnits,
   LogTrainingSessionFormValues,
-} from './logTrainingSessionSchemas';
+} from '../log-training-session/logTrainingSessionSchemas';
 
 interface CrossTrainingFieldsProps {
   defaultUnits: DefaultUnits;

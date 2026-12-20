@@ -9,7 +9,7 @@ import { formatPace, parseDuration } from '@/lib/utils';
 import type {
   LogTrainingSessionFormValues,
   DefaultUnits,
-} from './logTrainingSessionSchemas';
+} from '../log-training-session/logTrainingSessionSchemas';
 
 interface RunningFieldsProps {
   defaultUnits: DefaultUnits;

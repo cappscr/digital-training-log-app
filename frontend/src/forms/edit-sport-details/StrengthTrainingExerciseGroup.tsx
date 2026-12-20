@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/field';
 import { StrengthTrainingExerciseNameField } from '../StrengthTrainingExerciseNameField';
 import { StrengthExerciseSetRepWeightScheme } from './StrengthExerciseSetRepWeightScheme';
-import type { StrengthFormValues } from './logTrainingSessionSchemas';
+import type { StrengthFormValues } from '../log-training-session/logTrainingSessionSchemas';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 
 interface StrengthTrainingExerciseGroupProps {

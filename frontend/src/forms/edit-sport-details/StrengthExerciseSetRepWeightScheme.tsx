@@ -10,7 +10,7 @@ import { Field } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
 import { IntegerInputWithHiddenLabel } from '../IntegerInputWithHiddenLabel';
 import { WeightInput } from '../WeightInput';
-import type { StrengthFormValues } from './logTrainingSessionSchemas';
+import type { StrengthFormValues } from '../log-training-session/logTrainingSessionSchemas';
 
 type SchemePath = `exercises.${number}.schemes.${number}`;
 
