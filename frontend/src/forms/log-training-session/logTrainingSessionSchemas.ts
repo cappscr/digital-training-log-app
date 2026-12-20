@@ -19,6 +19,29 @@ const shared = z
       .nullable()
       .optional(),
     conditions: z.string().nullable().optional(),
+    shoes: z
+      .array(
+        z.object({
+          position: z.int().positive('Position must be greater than 0'),
+          running_shoe_id: z
+            .string()
+            .trim()
+            .min(1, { message: 'Select a shoe' })
+            .max(100, {
+              message: 'Shoe must be less than 100 characters',
+            }),
+          distance: z
+            .number({ error: 'Enter a distance' })
+            .positive('Distance must be greater than 0')
+            .nullable()
+            .optional()
+            .refine((n) => n == null || Math.round(n * 100) / 100 === n, {
+              message: 'Use at most two decimal places',
+            }),
+          unit: z.enum(['mi', 'km']).nullable().optional(),
+        }),
+      )
+      .optional(),
   })
   .refine(
     (data) =>
