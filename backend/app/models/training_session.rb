@@ -9,7 +9,6 @@ class TrainingSession < ApplicationRecord
 
   enum :location_type, { outdoor: "outdoor", indoor: "indoor" }
 
-  validate :sport_details_must_be_valid
   validates :session_date, presence: true
   validates :duration_seconds, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
 
