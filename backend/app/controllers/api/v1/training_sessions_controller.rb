@@ -98,7 +98,7 @@ module Api
             :session_time,
             :duration_seconds,
             :location_type,
-            :notes,
+            :notes
           ]
         )
       end
