@@ -10,12 +10,12 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_115103) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_124021) do
   create_table "cross_training_sessions", id: :string, force: :cascade do |t|
     t.integer "average_heart_rate"
     t.decimal "distance", precision: 5, scale: 2
     t.integer "elevation_gain"
-    t.string "activity", null: false
+    t.string "activity"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "distance_unit"
@@ -82,6 +82,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_115103) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "average_heart_rate"
+  end
+
+  create_table "training_session_shoes", id: :string, force: :cascade do |t|
+    t.string "training_session_id", null: false
+    t.string "running_shoe_id", null: false
+    t.decimal "distance", precision: 5, scale: 2
+    t.string "distance_unit"
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["running_shoe_id"], name: "index_training_session_shoes_on_running_shoe_id"
+    t.index ["training_session_id", "position"], name: "idx_on_training_session_id_position_5fef064825", unique: true
+    t.index ["training_session_id", "running_shoe_id"], name: "idx_on_training_session_id_running_shoe_id_8f0cb7aafc", unique: true
+    t.index ["training_session_id"], name: "index_training_session_shoes_on_training_session_id"
   end
 
   create_table "training_session_weathers", id: :string, force: :cascade do |t|
@@ -157,6 +171,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_115103) do
   add_foreign_key "running_training_session_tags", "running_training_sessions"
   add_foreign_key "running_training_session_types", "running_training_sessions"
   add_foreign_key "strength_training_exercises", "strength_training_sessions"
+  add_foreign_key "training_session_shoes", "running_shoes"
+  add_foreign_key "training_session_shoes", "training_sessions"
   add_foreign_key "training_session_weathers", "training_sessions"
   add_foreign_key "training_sessions", "users"
   add_foreign_key "user_sessions", "users"
