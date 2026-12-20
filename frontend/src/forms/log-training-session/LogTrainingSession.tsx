@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { mutate } from 'swr';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -16,24 +16,16 @@ import { DurationInput } from '../DurationInput';
 import { IndoorOrOutdoorSelector } from '../IndoorOrOutdoorSelector';
 import { RootFormErrorsAlert } from '../RootFormErrorsAlert';
 import { SportSelectorField } from '../SportSelectorField';
-import { RunningFields } from '../edit-sport-details/RunningFields';
-import { CrossTrainingFields } from '../edit-sport-details/CrossTrainingFields';
-import { StrengthFields } from '../edit-sport-details/StrengthFields';
-import { WeatherFields } from '../weather-details/WeatherFields';
 import {
   logTrainingSessionFormSchema,
   type LogTrainingSessionFormValues,
 } from './logTrainingSessionSchemas';
-import {
-  defaultValuesFromSession,
-  defaultsForSport,
-} from './logTrainingSessionDefaultValues';
+import { defaultValuesFromSession } from './logTrainingSessionDefaultValues';
 import { buildSubmitPayload } from './logTrainingSessionBuildSubmitPayload';
 import { UNEXPECTED_ERROR_MESSAGE } from '../errors';
 import { apiClient, isApiError } from '@/lib/fetcher';
 import { toISODateString, toSentenceCase } from '@/lib/utils';
 import { successToast } from '@/lib/toasts';
-import { useCurrentUser } from '@/hooks/useCurrentUser';
 import {
   TRAINING_SESSIONS_KEY,
   type TrainingSession,
@@ -48,32 +40,10 @@ export const LogTrainingSessionForm = ({
 }: LogTrainingSessionFormProps) => {
   const navigate = useNavigate();
   const isEditMode = !!trainingSessionToEdit;
-  const { user } = useCurrentUser();
-  const defaultDistanceUnit =
-    (trainingSessionToEdit?.sport_details_type !== 'StrengthTrainingSession'
-      ? trainingSessionToEdit?.sport_details.distance_unit
-      : null) ??
-    user?.settings.default_distance_unit ??
-    'mi';
-  const defaultElevationUnit =
-    (trainingSessionToEdit?.sport_details_type !== 'StrengthTrainingSession'
-      ? trainingSessionToEdit?.sport_details.elevation_unit
-      : null) ??
-    user?.settings.default_elevation_unit ??
-    'ft';
-  const defaultTemperatureUnit =
-    trainingSessionToEdit?.weather_conditions?.temperature_unit ??
-    user?.settings.default_temperature_unit ??
-    'f';
 
   const form = useForm<LogTrainingSessionFormValues>({
     resolver: zodResolver(logTrainingSessionFormSchema),
     defaultValues: defaultValuesFromSession(trainingSessionToEdit),
-  });
-
-  const [sport, indoorOrOutdoor] = useWatch({
-    control: form.control,
-    name: ['type', 'indoor_or_outdoor'],
   });
 
   async function handleSubmit(data: LogTrainingSessionFormValues) {
@@ -152,18 +122,6 @@ export const LogTrainingSessionForm = ({
                 formId="log-workout-form"
                 name="type"
                 disabled={isEditMode}
-                onSportChange={(nextSport) => {
-                  const current = form.getValues();
-                  form.reset({
-                    date: current.date,
-                    time: current.time,
-                    indoor_or_outdoor:
-                      nextSport === 'running' ? 'outdoor' : 'indoor',
-                    duration: current.duration,
-                    notes: current.notes,
-                    ...defaultsForSport(nextSport),
-                  });
-                }}
               />
               <IndoorOrOutdoorSelector
                 control={form.control}
@@ -195,36 +153,11 @@ export const LogTrainingSessionForm = ({
                   </Field>
                 )}
               />
-              {indoorOrOutdoor === 'outdoor' && (
-                <WeatherFields
-                  defaultUnit={defaultTemperatureUnit}
-                  form={form}
-                />
-              )}
-              {sport === 'running' && (
-                <RunningFields
-                  form={form}
-                  defaultUnits={{
-                    distance: defaultDistanceUnit,
-                    elevation: defaultElevationUnit,
-                  }}
-                />
-              )}
-              {sport === 'cross_training' && (
-                <CrossTrainingFields
-                  form={form}
-                  defaultUnits={{
-                    distance: defaultDistanceUnit,
-                    elevation: defaultElevationUnit,
-                  }}
-                />
-              )}
-              {sport === 'strength_training' && <StrengthFields form={form} />}
             </FieldGroup>
           </FieldSet>
           <Field orientation="horizontal">
             <Button type="submit" disabled={form.formState.isSubmitting}>
-              Submit
+              {isEditMode ? 'Update session' : 'Create session'}
             </Button>
             <Link
               to="/training-sessions"
