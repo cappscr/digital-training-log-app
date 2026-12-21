@@ -300,3 +300,12 @@ id,training_session_id,name,sets,reps,weight,weight_unit,bodyweight,position
 299,170,Banded Arm Circles,1,15,,,TRUE,6
 300,170,Pull-Aparts,1,15,,,TRUE,7
 301,170,Single Leg Calf Raises,3,8,43,lbs,,8
+302,176,Deadlifts,1,6,85,lbs,,1
+303,176,Deadlifts,1,6,115,lbs,,2
+304,176,Deadlifts,2,5,135,lbs,,3
+305,176,Banded Arm Circles,1,15,,,TRUE,4
+306,176,Pull-Aparts,1,20,,,TRUE,5
+307,176,Overhead Press,1,8,50,lbs,,6
+308,176,Overhead Press,2,3,70,lbs,,7
+309,176,Single Leg Calf Raises,3,8,43,lbs,,8
+310,176,Pull-Ups,1,7,,,TRUE,9
