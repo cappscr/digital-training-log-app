@@ -19,7 +19,8 @@ import { GearPage } from './pages/Gear';
 import { CreateOrEditGearPage } from './pages/Gear/CreateOrEditGear';
 import { TrainingSessionsPage } from './pages/TrainingSessions';
 import { CreateTrainingSessionPage } from './pages/TrainingSessions/CreateTrainingSession';
-import { CreateOrEditTrainingSessionPage } from './pages/TrainingSessions/CreateOrEditTrainingSession';
+import { EditTrainingSessionPage } from './pages/TrainingSessions/EditTrainingSession';
+import { EditTrainingSessionRoute } from './pages/TrainingSessions/EditTrainingSessionRoute';
 
 export const router = createBrowserRouter([
   {
@@ -97,14 +98,20 @@ export const router = createBrowserRouter([
             },
           },
           {
-            Component: CreateOrEditTrainingSessionPage,
-            path: '/training-sessions/:trainingSessionId/edit',
-            handle: {
-              breadcrumbs: [
-                { label: 'Training Sessions', to: '/training-sessions' },
-                { label: 'Edit session' },
-              ],
-            },
+            Component: EditTrainingSessionPage,
+            children: [
+              {
+                Component: EditTrainingSessionRoute,
+                path: '/training-sessions/:trainingSessionId/edit',
+                handle: {
+                  breadcrumbs: [
+                    { label: 'Training Sessions', to: '/training-sessions' },
+                    { label: 'Edit session' },
+                  ],
+                  title: 'Edit Training Session',
+                },
+              },
+            ],
           },
           {
             Component: UserSettingsPage,
