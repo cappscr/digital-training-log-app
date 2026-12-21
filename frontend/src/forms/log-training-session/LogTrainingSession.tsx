@@ -213,7 +213,9 @@ export const LogTrainingSessionForm = ({
           </FieldSet>
           <Field orientation="horizontal">
             <Button type="submit" disabled={form.formState.isSubmitting}>
-              {trainingSessionToEdit ? 'Update' : 'Save'}
+              {trainingSessionToEdit
+                ? 'Update training session'
+                : 'Save training session'}
             </Button>
             <Link
               to="/training-sessions"

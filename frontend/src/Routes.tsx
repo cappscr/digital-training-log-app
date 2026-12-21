@@ -18,6 +18,7 @@ import { UserSettingsPage } from './pages/UserSettings';
 import { GearPage } from './pages/Gear';
 import { CreateOrEditGearPage } from './pages/Gear/CreateOrEditGear';
 import { TrainingSessionsPage } from './pages/TrainingSessions';
+import { CreateTrainingSessionPage } from './pages/TrainingSessions/CreateTrainingSession';
 import { CreateOrEditTrainingSessionPage } from './pages/TrainingSessions/CreateOrEditTrainingSession';
 
 export const router = createBrowserRouter([
@@ -86,7 +87,7 @@ export const router = createBrowserRouter([
             },
           },
           {
-            Component: CreateOrEditTrainingSessionPage,
+            Component: CreateTrainingSessionPage,
             path: '/training-sessions/new',
             handle: {
               breadcrumbs: [
