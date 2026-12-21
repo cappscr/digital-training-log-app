@@ -100,7 +100,11 @@ export const LogTrainingSessionForm = ({
           ? 'Training session updated successfully'
           : 'Training session logged successfully',
       );
-      navigate(`/training-sessions?to=${toISODateString(data.date)}`);
+      if (data.indoor_or_outdoor === 'indoor') {
+        navigate(`/training-sessions?to=${toISODateString(data.date)}`);
+      } else {
+        navigate(`/training-sessions/${trainingSessionId}/edit/weather`);
+      }
     } catch (apiError) {
       if (isApiError(apiError) && apiError.status === 422) {
         const errors = apiError.data?.errors;

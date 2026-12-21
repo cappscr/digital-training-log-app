@@ -21,6 +21,7 @@ import { TrainingSessionsPage } from './pages/TrainingSessions';
 import { CreateTrainingSessionPage } from './pages/TrainingSessions/CreateTrainingSession';
 import { EditTrainingSessionPage } from './pages/TrainingSessions/EditTrainingSession';
 import { EditTrainingSessionRoute } from './pages/TrainingSessions/EditTrainingSessionRoute';
+import { WeatherDetailsForm } from './forms/weather-details/Weather';
 
 export const router = createBrowserRouter([
   {
@@ -99,16 +100,32 @@ export const router = createBrowserRouter([
           },
           {
             Component: EditTrainingSessionPage,
+            path: '/training-sessions/:trainingSessionId/edit',
             children: [
               {
                 Component: EditTrainingSessionRoute,
-                path: '/training-sessions/:trainingSessionId/edit',
+                path: '',
                 handle: {
                   breadcrumbs: [
                     { label: 'Training Sessions', to: '/training-sessions' },
                     { label: 'Edit session' },
                   ],
                   title: 'Edit Training Session',
+                },
+              },
+              {
+                Component: WeatherDetailsForm,
+                path: 'weather',
+                handle: {
+                  breadcrumbs: [
+                    { label: 'Training Sessions', to: '/training-sessions' },
+                    {
+                      label: 'Edit session',
+                      to: '/training-sessions/:trainingSessionId/edit',
+                    },
+                    { label: 'Weather Conditions' },
+                  ],
+                  title: 'Weather Conditions',
                 },
               },
             ],
