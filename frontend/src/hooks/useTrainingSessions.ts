@@ -47,6 +47,7 @@ export type RunningTrainingSession = {
 };
 
 export type WeatherConditions = {
+  id: string;
   temperature: number | null;
   temperature_unit: 'f' | 'c' | null;
   humidity: number | null;
