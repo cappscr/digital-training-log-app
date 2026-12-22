@@ -5,8 +5,12 @@ module Api
 
       def create
         training_session = current_user.training_sessions.find(params[:training_session_id])
-        weather = training_session.create_weather!(create_weather_params)
-        render json: weather, serializer: TrainingSessionWeatherSerializer, status: :created
+        if create_weather_params[:temperature].blank? && create_weather_params[:humidity].blank? && create_weather_params[:conditions].to_s.strip.blank?
+          head :no_content
+        else
+          weather = training_session.create_weather!(create_weather_params)
+          render json: weather, serializer: WeatherSerializer, status: :created
+        end
       end
 
       def update
@@ -14,8 +18,15 @@ module Api
         weather = training_session.weather
         raise ActiveRecord::RecordNotFound if weather.nil?
 
-        weather.update!(update_weather_params)
-        render json: weather, serializer: TrainingSessionWeatherSerializer, status: :ok
+        weather.assign_attributes(update_weather_params)
+
+        if weather.temperature.blank? && weather.humidity.blank? && weather.conditions.to_s.strip.blank?
+          weather.destroy!
+          head :no_content
+        else
+          weather.save!
+          render json: weather, serializer: WeatherSerializer, status: :ok
+        end
       end
 
       private

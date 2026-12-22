@@ -60,7 +60,9 @@ export const WeatherDetailsForm = () => {
         (key) =>
           typeof key === 'string' && key.startsWith(TRAINING_SESSIONS_KEY),
       );
-      successToast('Training session weather conditions saved');
+      successToast(
+        `Training session weather ${hasWeather ? 'updated' : 'saved'}`,
+      );
       navigate(`/training-sessions?to=${trainingSessionToEdit.session_date}`);
     } catch (apiError) {
       if (isApiError(apiError) && apiError.status === 422) {

@@ -88,6 +88,22 @@ RSpec.describe "Weather Conditions", type: :request do
         end
       end
 
+      context "with all weather params blank" do
+        it "does not update weather and returns a 204 No Content error" do
+          expect {
+            post api_v1_training_session_weather_path(training_session), params: {
+              weather: {
+                temperature: nil,
+                temperature_unit: nil,
+                humidity: nil,
+                conditions: ""
+              } },
+              headers: auth_headers
+          }.not_to change(Weather, :count)
+          expect(response).to have_http_status(:no_content)
+        end
+      end
+
       it "creates a new weather" do
         expect {
           post api_v1_training_session_weather_path(training_session), params: {
@@ -187,6 +203,23 @@ RSpec.describe "Weather Conditions", type: :request do
             "detail" => "Is not included in the list",
             "pointer" => "#/weather/temperature_unit"
           )
+        end
+      end
+
+      context "with all weather params blank" do
+        it "deletes weather and returns a 204 No Content error" do
+          expect {
+            patch api_v1_training_session_weather_path(training_session), params: {
+              weather: {
+                temperature: nil,
+                temperature_unit: nil,
+                humidity: nil,
+                conditions: ""
+              } },
+              headers: auth_headers
+          }.to change(Weather, :count).by(-1)
+          expect(response).to have_http_status(:no_content)
+          expect(Weather.find_by(id: weather.id)).to be_nil
         end
       end
 

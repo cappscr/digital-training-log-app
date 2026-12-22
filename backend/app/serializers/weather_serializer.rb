@@ -1,4 +1,4 @@
-class TrainingSessionWeatherSerializer < ActiveModel::Serializer
+class WeatherSerializer < ActiveModel::Serializer
   attributes :id, :temperature, :temperature_unit, :humidity, :conditions
 
   def temperature
