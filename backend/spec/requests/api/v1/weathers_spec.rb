@@ -48,7 +48,7 @@ RSpec.describe "Weather Conditions", type: :request do
         it "does not create a new weather and returns a 400 Bad Request error" do
           expect {
             post api_v1_training_session_weather_path(training_session),
-              params: { conditions: { 
+              params: { conditions: {
                 temperature: 20,
                 temperature_unit: "c",
                 humidity: 50,
@@ -104,6 +104,104 @@ RSpec.describe "Weather Conditions", type: :request do
           expect(response.parsed_body["weather"]["temperature_unit"]).to eq("c")
           expect(response.parsed_body["weather"]["humidity"]).to eq(50)
           expect(response.parsed_body["weather"]["conditions"]).to eq("sunny")
+      end
+    end
+  end
+
+  # update weather
+  describe "PATCH /api/v1/training_sessions/:training_session_id/weather" do
+    let!(:weather) { create(:weather, training_session: training_session) }
+
+    context "when not logged in" do
+      it "does not update weather and returns a 401 Unauthorized error" do
+          expect {
+            patch api_v1_training_session_weather_path(training_session), params: {
+              weather: {
+                temperature: 20,
+                temperature_unit: "c",
+                humidity: 50,
+                conditions: "sunny"
+              } }
+          }.not_to change { weather.reload.attributes }
+          expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    context "when logged in" do
+      let(:auth_headers) { { "Authorization" => "Bearer #{access_token}" } }
+      let(:access_token) do
+        post api_v1_login_path, params: { email: user.email, password: user.password }
+        response.parsed_body["access_token"]
+      end
+
+      context "with an invalid training session id" do
+        it "does not update weather and returns a 404 Not Found error" do
+          expect {
+            patch api_v1_training_session_weather_path(999999999), params: {
+              weather: {
+                temperature: 20,
+                temperature_unit: "C",
+                humidity: 50,
+                conditions: "sunny"
+              } },
+              headers: auth_headers
+          }.not_to change { weather.reload.attributes }
+          expect(response).to have_http_status(:not_found)
+        end
+      end
+
+      context "with missing weather param" do
+        it "does not update weather and returns a 400 Bad Request error" do
+          expect {
+            patch api_v1_training_session_weather_path(training_session), params: {
+              conditions: {
+                temperature: 20,
+                temperature_unit: "C",
+                humidity: 50,
+                conditions: "sunny"
+              } },
+              headers: auth_headers
+          }.not_to change { weather.reload.attributes }
+          expect(response).to have_http_status(:bad_request)
+        end
+      end
+
+      context "with an invalid weather param" do
+        it "does not update weather and returns a 422 Unprocessable Content error" do
+          expect {
+            patch api_v1_training_session_weather_path(training_session), params: {
+              weather: {
+                temperature: 20.22,
+                temperature_unit: "C",
+                humidity: 101,
+                conditions: "sunny"
+              } },
+              headers: auth_headers
+          }.not_to change { weather.reload.attributes }
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.parsed_body["errors"]).to include(
+              "detail" => "Must have at most one decimal place",
+              "pointer" => "#/weather/temperature"
+            )
+          expect(response.parsed_body["errors"]).to include(
+            "detail" => "Is not included in the list",
+            "pointer" => "#/weather/temperature_unit"
+          )
+        end
+      end
+
+      it "updates weather" do
+        expect {
+          patch api_v1_training_session_weather_path(training_session), params: {
+            weather: {
+              temperature: 100,
+              temperature_unit: "f",
+              humidity: 90,
+              conditions: "Rainy"
+            } },
+            headers: auth_headers
+        }.to change { weather.reload.attributes }
+        expect(response).to have_http_status(:ok)
       end
     end
   end
