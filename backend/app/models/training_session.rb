@@ -1,6 +1,6 @@
 class TrainingSession < ApplicationRecord
   belongs_to :user
-  has_one :weather_condition, dependent: :destroy, autosave: true
+  has_one :weather, dependent: :destroy, autosave: true
   delegated_type :sport_details, types: %w[
     RunningTrainingSession
     CrossTrainingSession

@@ -1,5 +1,5 @@
 FactoryBot.define do
-  factory :weather_condition do
+  factory :weather do
     association :training_session, factory: :training_session
     temperature { "70.0" }
     temperature_unit { "f" }
