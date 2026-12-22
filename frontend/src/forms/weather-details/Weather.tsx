@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { mutate } from 'swr';
@@ -11,7 +12,7 @@ import {
   type TrainingSession,
   type Weather,
 } from '@/hooks/useTrainingSessions';
-import { successToast } from '@/lib/toasts';
+import { successToast, errorToast } from '@/lib/toasts';
 import { toSentenceCase } from '@/lib/utils';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -76,6 +77,22 @@ export const WeatherDetailsForm = () => {
         form.setError('root', { message: UNEXPECTED_ERROR_MESSAGE });
       }
     }
+  }
+
+  useEffect(() => {
+    if (trainingSessionToEdit.location_type !== 'indoor') return;
+
+    errorToast(
+      'Weather conditions are not available for indoor training sessions.',
+    );
+
+    navigate(`/training-sessions/${trainingSessionToEdit.id}/edit`, {
+      replace: true,
+    });
+  }, [trainingSessionToEdit.id, trainingSessionToEdit.location_type, navigate]);
+
+  if (trainingSessionToEdit.location_type === 'indoor') {
+    return null;
   }
 
   return (

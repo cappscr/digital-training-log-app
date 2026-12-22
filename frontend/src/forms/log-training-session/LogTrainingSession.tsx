@@ -103,7 +103,7 @@ export const LogTrainingSessionForm = ({
       if (data.indoor_or_outdoor === 'indoor') {
         navigate(`/training-sessions?to=${toISODateString(data.date)}`);
       } else {
-        navigate(`/training-sessions/${trainingSessionId}/edit/weather`);
+        navigate(`/training-sessions/${trainingSessionId}/weather`);
       }
     } catch (apiError) {
       if (isApiError(apiError) && apiError.status === 422) {

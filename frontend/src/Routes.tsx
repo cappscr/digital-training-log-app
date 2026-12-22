@@ -100,11 +100,11 @@ export const router = createBrowserRouter([
           },
           {
             Component: EditTrainingSessionPage,
-            path: '/training-sessions/:trainingSessionId/edit',
+            path: '/training-sessions/:trainingSessionId',
             children: [
               {
                 Component: EditTrainingSessionRoute,
-                path: '',
+                path: 'edit',
                 handle: {
                   breadcrumbs: [
                     { label: 'Training Sessions', to: '/training-sessions' },
