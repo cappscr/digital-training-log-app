@@ -1,4 +1,4 @@
-import { Outlet, useMatches, useParams } from 'react-router';
+import { Navigate, Outlet, useMatches, useParams } from 'react-router';
 import { Loading } from '@/components/Loading';
 import { useTrainingSession } from '@/hooks/useTrainingSessions';
 
@@ -12,6 +12,8 @@ export const EditTrainingSessionPage = () => {
       match.handle !== null &&
       'title' in match.handle,
   )?.handle as { title: string } | undefined;
+
+  if (error && error.status === 404) return <Navigate to="/not-found" />;
 
   if (error) return <div>Error: {error.message}</div>;
 
