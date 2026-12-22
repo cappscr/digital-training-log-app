@@ -9,7 +9,7 @@ import { apiClient, isApiError } from '@/lib/fetcher';
 import {
   TRAINING_SESSIONS_KEY,
   type TrainingSession,
-  type WeatherConditions,
+  type Weather,
 } from '@/hooks/useTrainingSessions';
 import { successToast } from '@/lib/toasts';
 import { toSentenceCase } from '@/lib/utils';
@@ -28,10 +28,11 @@ export const WeatherDetailsForm = () => {
   const { trainingSessionToEdit } = useOutletContext<{
     trainingSessionToEdit: TrainingSession;
   }>();
+  const hasWeather = trainingSessionToEdit.weather !== null;
   const navigate = useNavigate();
 
   const defaultTemperatureUnit =
-    trainingSessionToEdit?.weather_conditions?.temperature_unit ??
+    trainingSessionToEdit?.weather?.temperature_unit ??
     user?.settings.default_temperature_unit ??
     'f';
 
@@ -41,18 +42,15 @@ export const WeatherDetailsForm = () => {
   });
 
   async function handleSubmit(data: WeatherFormValues) {
-    const weatherConditionsId =
-      trainingSessionToEdit.weather_conditions?.id ?? crypto.randomUUID();
+    const weatherId = trainingSessionToEdit.weather?.id ?? crypto.randomUUID();
 
     try {
-      await apiClient<{ weatherConditions: WeatherConditions }>(
-        trainingSessionToEdit ? 'PUT' : 'POST',
-        trainingSessionToEdit
-          ? `/weather_conditions/${weatherConditionsId}`
-          : '/weather_conditions',
+      await apiClient<{ weather: Weather }>(
+        hasWeather ? 'PATCH' : 'POST',
+        `/training_sessions/${trainingSessionToEdit.id}/weather`,
         {
-          weather_conditions: {
-            id: weatherConditionsId,
+          weather: {
+            id: weatherId,
             ...data,
           },
         },
@@ -67,10 +65,7 @@ export const WeatherDetailsForm = () => {
     } catch (apiError) {
       if (isApiError(apiError) && apiError.status === 422) {
         const errors = apiError.data?.errors;
-        const field = errors?.[0]?.pointer.replace(
-          /^#\/weather_conditions\/?/,
-          '',
-        );
+        const field = errors?.[0]?.pointer.replace(/^#\/weather\/?/, '');
         const message = errors?.[0]
           ? toSentenceCase([field, errors[0].detail].filter(Boolean).join(' '))
           : UNEXPECTED_ERROR_MESSAGE;
@@ -97,7 +92,7 @@ export const WeatherDetailsForm = () => {
         <WeatherFields defaultUnit={defaultTemperatureUnit} form={form} />
         <Field orientation="horizontal">
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {trainingSessionToEdit.weather_conditions ? 'Update' : 'Save'}
+            {hasWeather ? 'Update' : 'Save'}
           </Button>
           <Link
             to={`/training-sessions?to=${trainingSessionToEdit.session_date}`}

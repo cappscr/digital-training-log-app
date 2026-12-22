@@ -46,7 +46,7 @@ export type RunningTrainingSession = {
   average_cadence: number | null;
 };
 
-export type WeatherConditions = {
+export type Weather = {
   id: string;
   temperature: number | null;
   temperature_unit: 'f' | 'c' | null;
@@ -62,7 +62,7 @@ export type TrainingSession = {
   duration: string | null;
   location_type: LocationType;
   notes: string | null;
-  weather_conditions: WeatherConditions | null;
+  weather: Weather | null;
 } & (
   | {
       sport_details_type: 'RunningTrainingSession';

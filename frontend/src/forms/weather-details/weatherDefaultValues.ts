@@ -5,9 +5,9 @@ export const defaultValuesFromSession = (
   session?: TrainingSession | null,
 ): WeatherFormValues => {
   return {
-    temperature: session?.weather_conditions?.temperature ?? undefined,
-    temperature_unit: session?.weather_conditions?.temperature_unit ?? null,
-    humidity: session?.weather_conditions?.humidity ?? undefined,
-    conditions: session?.weather_conditions?.conditions ?? '',
+    temperature: session?.weather?.temperature ?? undefined,
+    temperature_unit: session?.weather?.temperature_unit ?? null,
+    humidity: session?.weather?.humidity ?? undefined,
+    conditions: session?.weather?.conditions ?? '',
   };
 };

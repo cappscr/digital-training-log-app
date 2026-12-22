@@ -59,8 +59,7 @@ export const TrainingSessionCardMetricsRow = ({
 
   const ConditionsIcon = CONDITIONS_ICON_MAP.find((condition) => {
     const sessionConditions =
-      trainingSession.weather_conditions?.conditions?.toLowerCase().trim() ??
-      null;
+      trainingSession.weather?.conditions?.toLowerCase().trim() ?? null;
     if (!sessionConditions) return null;
 
     if (condition.match) {
@@ -72,8 +71,8 @@ export const TrainingSessionCardMetricsRow = ({
   })?.icon;
 
   const displayTemperature =
-    trainingSession.weather_conditions?.temperature != null
-      ? `${String(Number(trainingSession.weather_conditions.temperature))}º${trainingSession.weather_conditions.temperature_unit?.toUpperCase()}`
+    trainingSession.weather?.temperature != null
+      ? `${String(Number(trainingSession.weather.temperature))}º${trainingSession.weather.temperature_unit?.toUpperCase()}`
       : null;
 
   return (
@@ -111,22 +110,20 @@ export const TrainingSessionCardMetricsRow = ({
           )}
       </div>
       <div className="flex flex-row gap-3">
-        {trainingSession.weather_conditions?.conditions && (
+        {trainingSession.weather?.conditions && (
           <span
-            aria-label={
-              trainingSession.weather_conditions.conditions ?? 'Conditions'
-            }
+            aria-label={trainingSession.weather.conditions ?? 'Conditions'}
             className="flex flex-row items-center gap-1"
           >
             {ConditionsIcon ? (
               <ConditionsIcon className="text-muted-foreground size-4" />
             ) : (
-              trainingSession.weather_conditions.conditions
+              trainingSession.weather.conditions
             )}
           </span>
         )}
-        {(trainingSession.weather_conditions?.temperature ||
-          trainingSession.weather_conditions?.temperature === 0) && (
+        {(trainingSession.weather?.temperature ||
+          trainingSession.weather?.temperature === 0) && (
           <span
             aria-label={
               displayTemperature
@@ -139,18 +136,18 @@ export const TrainingSessionCardMetricsRow = ({
             {displayTemperature}
           </span>
         )}
-        {(trainingSession.weather_conditions?.humidity ||
-          trainingSession.weather_conditions?.humidity === 0) && (
+        {(trainingSession.weather?.humidity ||
+          trainingSession.weather?.humidity === 0) && (
           <span
             aria-label={
-              trainingSession.weather_conditions?.humidity != null
-                ? `Humidity: ${trainingSession.weather_conditions?.humidity}%`
+              trainingSession.weather?.humidity != null
+                ? `Humidity: ${trainingSession.weather?.humidity}%`
                 : 'Humidity'
             }
             className="flex flex-row items-center gap-1"
           >
             <Droplet className="text-muted-foreground size-4" />
-            {trainingSession.weather_conditions.humidity}%
+            {trainingSession.weather.humidity}%
           </span>
         )}
       </div>
