@@ -62,7 +62,7 @@ RSpec.describe Weather, type: :model do
     it "0 and negative temperatures are valid" do
       zero_degrees = build(:weather, temperature: 0)
       expect(zero_degrees).to be_valid
-      negative_degrees = build(:weather_condition, temperature: -1)
+      negative_degrees = build(:weather, temperature: -1)
       expect(negative_degrees).to be_valid
     end
 
