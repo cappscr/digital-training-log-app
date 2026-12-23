@@ -14,13 +14,13 @@ import {
 } from '@/components/ui/field';
 import { StrengthTrainingExerciseNameField } from '../StrengthTrainingExerciseNameField';
 import { StrengthExerciseSetRepWeightScheme } from './StrengthExerciseSetRepWeightScheme';
-import type { StrengthFormValues } from './logTrainingSessionSchemas';
+import type { StrengthExercisesFormValues } from './strengthExercisesSchema';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 
 interface StrengthTrainingExerciseGroupProps {
-  control: Control<StrengthFormValues>;
+  control: Control<StrengthExercisesFormValues>;
   index: number;
-  setValue: UseFormSetValue<StrengthFormValues>;
+  setValue: UseFormSetValue<StrengthExercisesFormValues>;
   onRemove: () => void;
 }
 
