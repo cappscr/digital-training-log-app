@@ -11,6 +11,7 @@ import {
   FieldSet,
 } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/textarea';
+import { CrossTrainingActivityField } from '../CrossTrainingActivityField';
 import { DateAndTimePicker } from '../DateAndTimePicker';
 import { DurationInput } from '../DurationInput';
 import { IndoorOrOutdoorSelector } from '../IndoorOrOutdoorSelector';
@@ -169,30 +170,17 @@ export const LogTrainingSessionForm = ({
                 formId="log-workout-form"
                 name="indoor_or_outdoor"
               />
+              {sport === 'cross_training' && (
+                <CrossTrainingActivityField
+                  control={form.control}
+                  formId="log-workout-form"
+                  name="activity"
+                />
+              )}
               <DurationInput
                 control={form.control}
                 formId="log-workout-form"
                 name="duration"
-              />
-              <Controller
-                name="notes"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="log-workout-form-notes">
-                      Notes
-                    </FieldLabel>
-                    <Textarea
-                      {...field}
-                      id="log-workout-form-notes"
-                      aria-invalid={fieldState.invalid}
-                      placeholder="Add any notes about the workout"
-                    />
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
-                  </Field>
-                )}
               />
               {sport === 'running' && (
                 <RunningFields
@@ -213,6 +201,26 @@ export const LogTrainingSessionForm = ({
                 />
               )}
               {sport === 'strength_training' && <StrengthFields form={form} />}
+              <Controller
+                name="notes"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="log-workout-form-notes">
+                      Notes
+                    </FieldLabel>
+                    <Textarea
+                      {...field}
+                      id="log-workout-form-notes"
+                      aria-invalid={fieldState.invalid}
+                      placeholder="Add any notes about the workout"
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
             </FieldGroup>
           </FieldSet>
           <Field orientation="horizontal">
