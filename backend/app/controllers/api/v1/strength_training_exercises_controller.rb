@@ -36,9 +36,27 @@ module Api
 
       def update
         training_session = current_user.training_sessions.find(params[:training_session_id])
-        training_session.sport_details.sync_exercises(update_exercises_params)
-        training_session.sport_details.save!
-        render json: training_session.sport_details.exercises, serializer: StrengthTrainingExerciseSerializer, status: :ok
+        require_strength_training_session(training_session)
+
+        details = training_session.sport_details
+        details.sync_exercises(update_exercises_params)
+        details.save!
+
+        render json: details.exercises,
+               each_serializer: StrengthTrainingExerciseSerializer,
+               status: :ok,
+               root: :exercises
+      rescue ActiveRecord::RecordInvalid => error
+        raise ValidationError.new(
+          detail: error.record.errors.full_messages.to_sentence,
+          instance: request.path,
+          errors: error.record.errors.map do |e|
+            {
+              detail: e.message.capitalize,
+              pointer: "#/#{e.attribute.to_s.tr('.', '/')}"
+            }
+          end
+        )
       end
 
       private
