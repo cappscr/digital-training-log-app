@@ -8,7 +8,7 @@ import type { StrengthTrainingExercise } from '@/hooks/useTrainingSessions';
 export const defaultValuesFromSession = (
   session?: TrainingSession | null,
 ): StrengthExercisesFormValues => {
-  if (!session)
+  if (!session || session.sport_details_type !== 'StrengthTrainingSession')
     return {
       exercises: [],
     };

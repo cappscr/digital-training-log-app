@@ -101,7 +101,9 @@ export const LogTrainingSessionForm = ({
           ? 'Training session updated successfully'
           : 'Training session logged successfully',
       );
-      if (data.indoor_or_outdoor === 'indoor') {
+      if (data.type === 'strength_training') {
+        navigate(`/training-sessions/${trainingSessionId}/exercises`);
+      } else if (data.indoor_or_outdoor === 'indoor') {
         navigate(`/training-sessions?to=${toISODateString(data.date)}`);
       } else {
         navigate(`/training-sessions/${trainingSessionId}/weather`);

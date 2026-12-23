@@ -26,21 +26,7 @@ const buildSportDetailsSubmit = (values: LogTrainingSessionFormValues) => {
         average_cadence: values.average_cadence ?? null,
       };
     case 'strength_training':
-      return {
-        exercises: values.exercises
-          .flatMap((exercise) =>
-            exercise.schemes.map((scheme) => ({
-              name: exercise.name,
-              ...scheme,
-              weight: scheme.bodyweight ? null : scheme.weight,
-              weight_unit: scheme.bodyweight ? null : scheme.weight_unit,
-            })),
-          )
-          .map((exercise, index) => ({
-            ...exercise,
-            position: index + 1,
-          })),
-      };
+      return {};
     default:
       console.warn('Unsupported sport type');
       return {};

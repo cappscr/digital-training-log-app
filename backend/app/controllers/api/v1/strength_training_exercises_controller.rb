@@ -1,0 +1,77 @@
+module Api
+  module V1
+    class StrengthTrainingExercisesController < Api::ApplicationController
+      before_action :require_login, only: [ :create, :update ]
+
+      def create
+        training_session = current_user.training_sessions.find(params[:training_session_id])
+        require_strength_training_session(training_session)
+
+        details = training_session.sport_details
+        details.sync_exercises(create_exercises_params)
+        details.save!
+
+        render json: details.exercises,
+               each_serializer: StrengthTrainingExerciseSerializer,
+               status: :created,
+               root: :exercises
+      rescue ActiveRecord::RecordInvalid => error
+        raise ValidationError.new(
+          detail: error.record.errors.full_messages.to_sentence,
+          instance: request.path,
+          errors: error.record.errors.map do |e|
+            {
+              detail: e.message.capitalize,
+              pointer: "#/#{e.attribute.to_s.tr('.', '/')}"
+            }
+          end
+        )
+      end
+
+      def update
+        training_session = current_user.training_sessions.find(params[:training_session_id])
+        training_session.sport_details.sync_exercises(update_exercises_params)
+        training_session.sport_details.save!
+        render json: training_session.sport_details.exercises, serializer: StrengthTrainingExerciseSerializer, status: :ok
+      end
+
+      private
+
+      def require_strength_training_session(training_session)
+        unless training_session.sport_details_type == "StrengthTrainingSession"
+          raise ActionController::BadRequest, "Strength training session is required"
+        end
+      end
+
+      def create_exercises_params
+        params.expect(
+          exercises: [ [
+            :id,
+            :name,
+            :sets,
+            :reps,
+            :weight,
+            :weight_unit,
+            :bodyweight,
+            :position
+          ] ]
+        )
+      end
+
+      def update_exercises_params
+        params.expect(
+          exercises: [ [
+            :id,
+            :name,
+            :sets,
+            :reps,
+            :weight,
+            :weight_unit,
+            :bodyweight,
+            :position
+          ] ]
+        )
+      end
+    end
+  end
+end

@@ -9,7 +9,7 @@ class StrengthTrainingSession < ApplicationRecord
 
   validates :average_heart_rate, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validate :exercises_must_be_valid
-  validate :at_least_one_exercise
+  # validate :at_least_one_exercise
   validate :no_exercises_in_same_position
 
   # Returns the volume load of the session.

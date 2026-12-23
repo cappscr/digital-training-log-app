@@ -51,7 +51,6 @@ class TrainingSessionForm
     training_session.sport_details.assign_attributes(
       sport_attributes(kind, sport_details_attributes, include_id: false)
     )
-    sync_strength_exercises(training_session.sport_details, sport_details_attributes) if kind == "strength_training"
   end
 
   def build_sport_details(sport_details_attributes)
@@ -63,7 +62,6 @@ class TrainingSessionForm
     end
 
     details = sport_class.new(sport_attributes(kind, sport_details_attributes, include_id: true))
-    sync_strength_exercises(details, sport_details_attributes) if kind == "strength_training"
     details
   end
 
@@ -76,10 +74,6 @@ class TrainingSessionForm
     keys = SPORT_ATTRIBUTES.fetch(kind)
     keys -= [ :id ] unless include_id
     sport_details_attributes.slice(*keys)
-  end
-
-  def sync_strength_exercises(details, sport_details_attributes)
-    details.sync_exercises(sport_details_attributes[:exercises])
   end
 
   def kind_for(sport_details_type)

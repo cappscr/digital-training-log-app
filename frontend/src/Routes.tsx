@@ -22,6 +22,7 @@ import { CreateTrainingSessionPage } from './pages/TrainingSessions/CreateTraini
 import { EditTrainingSessionPage } from './pages/TrainingSessions/EditTrainingSession';
 import { EditTrainingSessionRoute } from './pages/TrainingSessions/EditTrainingSessionRoute';
 import { WeatherDetailsForm } from './forms/weather-details/Weather';
+import { StrengthExercisesForm } from './forms/strength-exercises/StrengthExercises';
 
 export const router = createBrowserRouter([
   {
@@ -111,6 +112,21 @@ export const router = createBrowserRouter([
                     { label: 'Edit session' },
                   ],
                   title: 'Edit Training Session',
+                },
+              },
+              {
+                Component: StrengthExercisesForm,
+                path: 'exercises',
+                handle: {
+                  breadcrumbs: [
+                    { label: 'Training Sessions', to: '/training-sessions' },
+                    {
+                      label: 'Edit session',
+                      to: '/training-sessions/:trainingSessionId/edit',
+                    },
+                    { label: 'Strength Exercises' },
+                  ],
+                  title: 'Strength Exercises',
                 },
               },
               {

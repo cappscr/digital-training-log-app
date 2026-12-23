@@ -20,6 +20,7 @@ Rails.application.routes.draw do
       resources :password_resets, only: [ :create, :update ], path: "password-reset"
       resources :training_sessions, only: [ :create, :destroy, :index, :show, :update ] do
         resource :weather, only: [ :create, :update ]
+        resource :strength_training_exercises, only: [ :create, :update ]
       end
       resources :running_shoes, only: [ :create, :destroy, :index, :show, :update ] do
         post "retirement", on: :member, action: :retire

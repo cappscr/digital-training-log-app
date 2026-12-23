@@ -92,17 +92,7 @@ module Api
               :elevation_gain,
               :elevation_unit,
               :average_cadence,
-              :average_heart_rate,
-              exercises: [ [
-                :id,
-                :name,
-                :sets,
-                :reps,
-                :weight,
-                :weight_unit,
-                :bodyweight,
-                :position
-              ] ]
+              :average_heart_rate
             ]
           ]
         )
@@ -123,17 +113,7 @@ module Api
               :elevation_gain,
               :elevation_unit,
               :average_cadence,
-              :average_heart_rate,
-              exercises: [ [
-                :id,
-                :name,
-                :sets,
-                :reps,
-                :weight,
-                :weight_unit,
-                :bodyweight,
-                :position
-              ] ]
+              :average_heart_rate
             ]
           ]
         )
