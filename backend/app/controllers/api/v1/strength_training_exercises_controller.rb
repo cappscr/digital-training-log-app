@@ -8,6 +8,12 @@ module Api
         require_strength_training_session(training_session)
 
         details = training_session.sport_details
+        if details.exercises.any?
+          raise ConflictError.new(
+            detail: "Exercises already exist for this session",
+            instance: request.path
+          )
+        end
         details.sync_exercises(create_exercises_params)
         details.save!
 

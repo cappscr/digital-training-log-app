@@ -138,6 +138,82 @@ RSpec.describe "Strength Training Exercises", type: :request do
           )
         end
       end
+
+      context "with valid exercises param" do
+        it "creates new exercises and returns a 201 Created success" do
+          expect {
+            post api_v1_training_session_strength_training_exercises_path(training_session), params: {
+              exercises: [
+                {
+                  name: "Bench Press",
+                  sets: 3,
+                  reps: 10,
+                  weight: 100,
+                  weight_unit: "lbs",
+                  bodyweight: false,
+                  position: 1
+                },
+                {
+                  name: "Squats",
+                  sets: 3,
+                  reps: 10,
+                  weight: 100,
+                  weight_unit: "lbs",
+                  bodyweight: false,
+                  position: 2
+                }
+              ] }, headers: auth_headers
+          }.to change(StrengthTrainingExercise, :count).by(2)
+          expect(response).to have_http_status(:created)
+          expect(response.parsed_body["exercises"].first["name"]).to eq("Bench Press")
+          expect(response.parsed_body["exercises"].first["sets"]).to eq(3)
+          expect(response.parsed_body["exercises"].first["reps"]).to eq(10)
+          expect(response.parsed_body["exercises"].first["weight"]).to eq(100)
+          expect(response.parsed_body["exercises"].first["weight_unit"]).to eq("lbs")
+          expect(response.parsed_body["exercises"].first["bodyweight"]).to eq(false)
+          expect(response.parsed_body["exercises"].first["position"]).to eq(1)
+          expect(response.parsed_body["exercises"].second["name"]).to eq("Squats")
+          expect(response.parsed_body["exercises"].second["sets"]).to eq(3)
+          expect(response.parsed_body["exercises"].second["reps"]).to eq(10)
+          expect(response.parsed_body["exercises"].second["weight"]).to eq(100)
+          expect(response.parsed_body["exercises"].second["weight_unit"]).to eq("lbs")
+          expect(response.parsed_body["exercises"].second["bodyweight"]).to eq(false)
+          expect(response.parsed_body["exercises"].second["position"]).to eq(2)
+        end
+      end
+
+      context "with exercises already existing for the session" do
+        it "does not create new exercises and returns a 409 Conflict error" do
+          post api_v1_training_session_strength_training_exercises_path(training_session), params: {
+              exercises: [
+                {
+                  name: "Bench Press",
+                  sets: 3,
+                  reps: 10,
+                  weight: 100,
+                  weight_unit: "lbs",
+                  bodyweight: false,
+                  position: 1
+                }
+              ] }, headers: auth_headers
+
+          expect {
+            post api_v1_training_session_strength_training_exercises_path(training_session), params: {
+              exercises: [
+                {
+                  name: "Squats",
+                  sets: 3,
+                  reps: 10,
+                  weight: 100,
+                  weight_unit: "lbs",
+                  bodyweight: false,
+                  position: 2
+                }
+              ] }, headers: auth_headers
+          }.not_to change(StrengthTrainingExercise, :count)
+          expect(response).to have_http_status(:conflict)
+        end
+      end
     end
   end
 end

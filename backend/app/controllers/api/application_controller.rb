@@ -8,6 +8,7 @@ module Api
     rescue_from ApplicationError,                   with: :render_problem_detail
     rescue_from ActionController::BadRequest,       with: :render_bad_request
     rescue_from ActionController::ParameterMissing, with: :render_param_missing
+    rescue_from ConflictError,                      with: :render_conflict
 
     def not_found
       raise NotFoundError.new(
@@ -65,6 +66,14 @@ module Api
           instance: request.path
         )
         render_problem_detail(bad_request)
+      end
+
+      def render_conflict(error)
+        conflict = ConflictError.new(
+          detail: error.message,
+          instance: request.path
+        )
+        render_problem_detail(conflict)
       end
   end
 end
