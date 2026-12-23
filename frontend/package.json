@@ -12,7 +12,7 @@
     "types": "tsc --noEmit"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
     "@hookform/resolvers": "^7.0.22",
