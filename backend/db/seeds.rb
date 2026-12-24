@@ -95,7 +95,7 @@ CSV.foreach(training_sessions_csv_path, headers: true) do |row|
   session = TrainingSession.find_or_initialize_by(id: training_id)
 
   if (row["temperature"].present? || row["humidity"].present? || row["conditions"].present?) && row["location"].presence&.strip == "outdoor"
-    weather_conditions = TrainingSessionWeather.find_or_initialize_by(id: weather_id)
+    weather_conditions = Weather.find_or_initialize_by(id: weather_id)
     weather_conditions.assign_attributes(
       temperature: row["temperature"].presence&.to_d,
       temperature_unit: row["temperature_unit"].presence&.strip,
@@ -103,7 +103,7 @@ CSV.foreach(training_sessions_csv_path, headers: true) do |row|
       conditions: row["conditions"].presence&.strip,
     )
   else
-    TrainingSessionWeather.find_by(id: weather_id)&.destroy
+    Weather.find_by(id: weather_id)&.destroy
     weather_conditions = nil
   end
 
@@ -115,7 +115,7 @@ CSV.foreach(training_sessions_csv_path, headers: true) do |row|
     session_time: row["session_time"].presence&.strip,
     location_type: row["location"].presence&.strip,
     sport_details: sport_details,
-    weather_conditions: weather_conditions
+    weather: weather_conditions
   )
 
   session.save!
