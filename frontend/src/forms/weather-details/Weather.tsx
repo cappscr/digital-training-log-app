@@ -50,7 +50,8 @@ export const WeatherDetailsForm = () => {
         `/training_sessions/${trainingSessionToEdit.id}/weather`,
         {
           weather: {
-            id: weatherId,
+            // If the weather already exists, we don't need to include the id
+            ...(hasWeather ? {} : { id: weatherId }),
             ...data,
           },
         },
