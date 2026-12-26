@@ -4,6 +4,7 @@ module Api
       before_action :require_login, only: [ :create, :update ]
 
       def create
+        require_at_least_one_exercise(params[:exercises])
         training_session = current_user.training_sessions.find(params[:training_session_id])
         require_strength_training_session(training_session)
 
@@ -35,6 +36,7 @@ module Api
       end
 
       def update
+        require_at_least_one_exercise(params[:exercises])
         training_session = current_user.training_sessions.find(params[:training_session_id])
         require_strength_training_session(training_session)
 
@@ -60,6 +62,10 @@ module Api
       end
 
       private
+
+      def require_at_least_one_exercise(params)
+        raise ActionController::BadRequest, "At least one exercise is required" if params.blank?
+      end
 
       def require_strength_training_session(training_session)
         unless training_session.sport_details_type == "StrengthTrainingSession"

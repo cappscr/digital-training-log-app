@@ -9,7 +9,6 @@ class StrengthTrainingSession < ApplicationRecord
 
   validates :average_heart_rate, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validate :exercises_must_be_valid
-  # validate :at_least_one_exercise
   validate :no_exercises_in_same_position
 
   # Returns the volume load of the session.
@@ -56,14 +55,8 @@ class StrengthTrainingSession < ApplicationRecord
   private
   # Returns the active exercises.
   def active_exercises
+    exercises.load unless exercises.loaded?
     exercises.target.reject(&:marked_for_destruction?)
-  end
-
-  # Validates that there is at least one exercise.
-  def at_least_one_exercise
-    return if active_exercises.length > 0
-
-    errors.add(:exercises, "must have at least one exercise")
   end
 
   # Validates that there are no exercises in the same position.

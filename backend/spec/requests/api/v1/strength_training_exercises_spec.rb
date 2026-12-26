@@ -96,9 +96,10 @@ RSpec.describe "Strength Training Exercises", type: :request do
       context "with empty exercises param" do
         it "does not create new exercises and returns a 400 Bad Request error" do
           expect {
-            post api_v1_training_session_strength_training_exercises_path(training_session), params: { exercises: [] }, headers: auth_headers
+            post api_v1_training_session_strength_training_exercises_path(training_session), params: { exercises: [] }, headers: auth_headers, as: :json
           }.not_to change(StrengthTrainingExercise, :count)
           expect(response).to have_http_status(:bad_request)
+          expect(response.parsed_body["detail"]).to eq("At least one exercise is required")
         end
       end
 
@@ -308,9 +309,10 @@ RSpec.describe "Strength Training Exercises", type: :request do
       context "with empty exercises param" do
         it "does not update exercises and returns a 400 Bad Request error" do
           expect {
-            put api_v1_training_session_strength_training_exercises_path(training_session), params: { exercises: [] }, headers: auth_headers
+            put api_v1_training_session_strength_training_exercises_path(training_session), params: { exercises: [] }, headers: auth_headers, as: :json
           }.not_to change(StrengthTrainingExercise, :count)
           expect(response).to have_http_status(:bad_request)
+          expect(response.parsed_body["detail"]).to eq("At least one exercise is required")
         end
       end
 
