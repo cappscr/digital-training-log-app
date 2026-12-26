@@ -16,20 +16,20 @@ export const WeatherFields = ({ defaultUnit, form }: WeatherFieldsProps) => {
         control={form.control}
         defaultUnit={defaultUnit}
         temperatureName="temperature"
-        formId="log-workout-form"
+        formId="weather-conditions-form"
         getValues={form.getValues}
         setValue={form.setValue}
         unitName="temperature_unit"
       />
       <IntegerInput
         control={form.control}
-        formId="log-workout-form"
+        formId="weather-conditions-form"
         label="Humidity (%)"
         name="humidity"
       />
       <WeatherConditionsField
         control={form.control}
-        formId="log-workout-form"
+        formId="weather-conditions-form"
         name="conditions"
       />
     </>

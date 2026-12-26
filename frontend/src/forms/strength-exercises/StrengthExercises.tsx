@@ -120,7 +120,7 @@ export const StrengthExercisesForm = () => {
       )}
       <form
         key={trainingSessionToEdit.id}
-        id="weather-conditions-form"
+        id="strength-exercises-form"
         className="flex w-full flex-col gap-4"
         onSubmit={form.handleSubmit(handleSubmit)}
       >
@@ -129,7 +129,7 @@ export const StrengthExercisesForm = () => {
           control={form.control}
           render={({ fieldState }) => (
             <Field>
-              <FieldLabel htmlFor="log-workout-form-exercises">
+              <FieldLabel htmlFor="strength-exercises-form-exercises">
                 Exercises
               </FieldLabel>
               {fields.map((field, index) => (

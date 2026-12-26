@@ -36,13 +36,13 @@ export const StrengthExerciseSetRepWeightScheme = ({
     <div className="col-span-full grid grid-cols-subgrid">
       <IntegerInputWithHiddenLabel
         control={control}
-        formId="log-workout-form"
+        formId="strength-exercises-form"
         label="Sets"
         name={`${schemePath}.sets`}
       />
       <IntegerInputWithHiddenLabel
         control={control}
-        formId="log-workout-form"
+        formId="strength-exercises-form"
         label="Reps"
         name={`${schemePath}.reps`}
       />

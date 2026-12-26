@@ -48,7 +48,7 @@ export const StrengthTrainingExerciseGroup = ({
       <div className="flex flex-row items-center justify-between">
         <StrengthTrainingExerciseNameField
           control={control}
-          formId="log-workout-form"
+          formId="strength-exercises-form"
           name={`exercises.${index}.name`}
         />
         <Button
@@ -81,7 +81,7 @@ export const StrengthTrainingExerciseGroup = ({
             key={field.id}
             control={control}
             schemePath={`exercises.${index}.schemes.${schemeIndex}`}
-            formId="log-workout-form"
+            formId="strength-exercises-form"
             setValue={setValue}
             onRemove={() => remove(schemeIndex)}
           />
