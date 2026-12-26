@@ -28,7 +28,7 @@ A signed-in user can:
 2. See their name in an editable field and their email in a disabled field.
 3. Choose a microcycle start day and default units for weight, distance, elevation, and temperature.
 4. Save the name and those four preferences with one button.
-5. Open a new training session with those units already selected.
+5. Open a new training session, and a new outdoor weather step, with those units already selected.
 6. Open the pace calculator, while signed in, with pace units that follow the distance setting.
 7. Add a new strength set or exercise that starts with their weight unit.
 8. Update their preference for the app's UI theme between light, dark, and the system default.
@@ -170,8 +170,8 @@ Read settings from the current user. Logged-out screens keep today's hardcoded d
 | Surface | Create or add | Edit an existing record |
 | --- | --- | --- |
 | New training session, including a sport switch on that form | `distance_unit`, `elevation_unit`, and `weight_unit` from settings | Stored `distance_unit`, `elevation_unit`, and `weight_unit` stay as saved. A null stored unit stays empty rather than being filled from settings, so a save does not stamp a unit onto an old row. |
-| New outdoor session temperature | `temperature_unit` from settings (`f` when logged out) | The unit stored on `TrainingSessionWeather` stays as saved. A null stored unit stays empty. Changing this setting does not convert saved temperatures. See [`spec/training_session_weather/spec.md`](../training_session_weather/spec.md). |
-| New strength set or exercise, including one added while editing a session | `weight_unit` from settings | An existing set keeps its stored `weight_unit`. |
+| New outdoor weather step temperature | `temperature_unit` from settings (`f` when logged out) | The unit stored on `Weather` stays as saved. A null stored unit stays empty. Changing this setting does not convert saved temperatures. See [`spec/training_session_weather/spec.md`](../training_session_weather/spec.md). |
+| New strength set or exercise, including one added on the exercises step | `weight_unit` from settings | An existing set keeps its stored `weight_unit`. |
 | Pace calculator | Signed in: `mi` → `per_mile`, `km` → `per_km`. Signed out: `per_mile` | The calculator does not edit a saved record. The user can still change the unit for that calculation. |
 
 `microcycle_start_day` is used in training-session pagination to lock the previous and next controls to microcyle boundaries.
