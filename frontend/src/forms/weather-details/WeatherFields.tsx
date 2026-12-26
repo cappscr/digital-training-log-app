@@ -2,11 +2,11 @@ import type { UseFormReturn } from 'react-hook-form';
 import { TemperatureInput } from '../TemperatureInput';
 import { IntegerInput } from '../IntegerInput';
 import { WeatherConditionsField } from '../WeatherConditionsField';
-import type { LogTrainingSessionFormValues } from './logTrainingSessionSchemas';
+import type { WeatherFormValues } from './weatherSchema';
 
 interface WeatherFieldsProps {
   defaultUnit: 'f' | 'c';
-  form: UseFormReturn<LogTrainingSessionFormValues>;
+  form: UseFormReturn<WeatherFormValues>;
 }
 
 export const WeatherFields = ({ defaultUnit, form }: WeatherFieldsProps) => {
