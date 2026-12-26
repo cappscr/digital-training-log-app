@@ -18,7 +18,11 @@ import { UserSettingsPage } from './pages/UserSettings';
 import { GearPage } from './pages/Gear';
 import { CreateOrEditGearPage } from './pages/Gear/CreateOrEditGear';
 import { TrainingSessionsPage } from './pages/TrainingSessions';
-import { CreateOrEditTrainingSessionPage } from './pages/TrainingSessions/CreateOrEditTrainingSession';
+import { CreateTrainingSessionPage } from './pages/TrainingSessions/CreateTrainingSession';
+import { EditTrainingSessionPage } from './pages/TrainingSessions/EditTrainingSession';
+import { EditTrainingSessionRoute } from './pages/TrainingSessions/EditTrainingSessionRoute';
+import { WeatherDetailsForm } from './forms/weather-details/Weather';
+import { StrengthExercisesForm } from './forms/strength-exercises/StrengthExercises';
 
 export const router = createBrowserRouter([
   {
@@ -86,7 +90,7 @@ export const router = createBrowserRouter([
             },
           },
           {
-            Component: CreateOrEditTrainingSessionPage,
+            Component: CreateTrainingSessionPage,
             path: '/training-sessions/new',
             handle: {
               breadcrumbs: [
@@ -96,14 +100,51 @@ export const router = createBrowserRouter([
             },
           },
           {
-            Component: CreateOrEditTrainingSessionPage,
-            path: '/training-sessions/:trainingSessionId/edit',
-            handle: {
-              breadcrumbs: [
-                { label: 'Training Sessions', to: '/training-sessions' },
-                { label: 'Edit session' },
-              ],
-            },
+            Component: EditTrainingSessionPage,
+            path: '/training-sessions/:trainingSessionId',
+            children: [
+              {
+                Component: EditTrainingSessionRoute,
+                path: 'edit',
+                handle: {
+                  breadcrumbs: [
+                    { label: 'Training Sessions', to: '/training-sessions' },
+                    { label: 'Edit session' },
+                  ],
+                  title: 'Edit Training Session',
+                },
+              },
+              {
+                Component: StrengthExercisesForm,
+                path: 'exercises',
+                handle: {
+                  breadcrumbs: [
+                    { label: 'Training Sessions', to: '/training-sessions' },
+                    {
+                      label: 'Edit session',
+                      to: '/training-sessions/:trainingSessionId/edit',
+                    },
+                    { label: 'Strength Exercises' },
+                  ],
+                  title: 'Strength Exercises',
+                },
+              },
+              {
+                Component: WeatherDetailsForm,
+                path: 'weather',
+                handle: {
+                  breadcrumbs: [
+                    { label: 'Training Sessions', to: '/training-sessions' },
+                    {
+                      label: 'Edit session',
+                      to: '/training-sessions/:trainingSessionId/edit',
+                    },
+                    { label: 'Weather Conditions' },
+                  ],
+                  title: 'Weather Conditions',
+                },
+              },
+            ],
           },
           {
             Component: UserSettingsPage,

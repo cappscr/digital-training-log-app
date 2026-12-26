@@ -1,80 +1,40 @@
 import * as z from 'zod';
 import { parseDuration } from '@/lib/utils';
 
-const shared = z
-  .object({
-    date: z.date({ error: 'Select a date' }),
-    time: z.string().optional(),
-    indoor_or_outdoor: z.enum(['indoor', 'outdoor']),
-    duration: z
-      .string()
-      .refine((value) => !value.trim() || parseDuration(value) !== null, {
-        message: 'Enter a valid duration (e.g. 1:30:00 or 45:30)',
+const shared = z.object({
+  date: z.date({ error: 'Select a date' }),
+  time: z.string().optional(),
+  indoor_or_outdoor: z.enum(['indoor', 'outdoor']),
+  duration: z
+    .string()
+    .refine((value) => !value.trim() || parseDuration(value) !== null, {
+      message: 'Enter a valid duration (e.g. 1:30:00 or 45:30)',
+    }),
+  notes: z.string().optional(),
+  shoes: z
+    .array(
+      z.object({
+        position: z.int().positive('Position must be greater than 0'),
+        running_shoe_id: z
+          .string()
+          .trim()
+          .min(1, { message: 'Select a shoe' })
+          .max(100, {
+            message: 'Shoe must be less than 100 characters',
+          }),
+        distance: z
+          .number({ error: 'Enter a distance' })
+          .positive('Distance must be greater than 0')
+          .nullable()
+          .optional()
+          .refine((n) => n == null || Math.round(n * 100) / 100 === n, {
+            message: 'Use at most two decimal places',
+          }),
+        unit: z.enum(['mi', 'km']).nullable().optional(),
       }),
-    notes: z.string().optional(),
-    temperature: z.number().optional().nullable(),
-    temperature_unit: z.enum(['f', 'c']).nullable().optional(),
-    humidity: z
-      .number({ error: 'Enter an integer between 0 and 100' })
-      .nullable()
-      .optional(),
-    conditions: z.string().nullable().optional(),
-    shoes: z
-      .array(
-        z.object({
-          position: z.int().positive('Position must be greater than 0'),
-          running_shoe_id: z
-            .string()
-            .trim()
-            .min(1, { message: 'Select a shoe' })
-            .max(100, {
-              message: 'Shoe must be less than 100 characters',
-            }),
-          distance: z
-            .number({ error: 'Enter a distance' })
-            .positive('Distance must be greater than 0')
-            .nullable()
-            .optional()
-            .refine((n) => n == null || Math.round(n * 100) / 100 === n, {
-              message: 'Use at most two decimal places',
-            }),
-          unit: z.enum(['mi', 'km']).nullable().optional(),
-        }),
-      )
-      .optional(),
-  })
-  .refine(
-    (data) =>
-      data.indoor_or_outdoor === 'indoor' ||
-      data.temperature == null ||
-      Math.round(data.temperature * 10) / 10 === data.temperature,
-    {
-      message: 'Use at most one decimal place',
-      path: ['temperature'],
-    },
-  )
-  .refine(
-    (data) =>
-      data.indoor_or_outdoor === 'indoor' ||
-      typeof data.temperature !== 'number' ||
-      data.temperature_unit != null,
-    {
-      message: 'Unit must be specified if temperature is provided',
-      path: ['temperature_unit'],
-    },
-  )
-  .refine(
-    (data) =>
-      data.indoor_or_outdoor === 'indoor' ||
-      data.humidity == null ||
-      (Number.isInteger(data.humidity) &&
-        data.humidity >= 0 &&
-        data.humidity <= 100),
-    {
-      message: 'Enter an integer between 0 and 100',
-      path: ['humidity'],
-    },
-  );
+    )
+    .optional(),
+});
 
 const runningSchema = shared
   .extend({
@@ -207,48 +167,6 @@ const strengthTrainingSchema = shared.extend({
     .positive('Heart rate must be greater than 0')
     .nullable()
     .optional(),
-  exercises: z
-    .array(
-      z.object({
-        name: z
-          .string()
-          .trim()
-          .min(1, { message: 'Enter an exercise name' })
-          .max(100, {
-            message: 'Exercise name must be less than 100 characters',
-          }),
-        schemes: z
-          .array(
-            z
-              .object({
-                sets: z.int().positive('Sets must be greater than 0'),
-                reps: z.int().positive('Reps must be greater than 0'),
-                bodyweight: z.boolean().optional(),
-                weight: z
-                  .number()
-                  .positive('Weight must be greater than 0')
-                  .refine((n) => Math.round(n * 10) / 10 === n, {
-                    message: 'Use at most one decimal place',
-                  })
-                  .nullable()
-                  .optional(),
-                weight_unit: z.enum(['kg', 'lbs']).nullable().optional(),
-                id: z.string().optional(),
-              })
-              .refine(
-                (data) =>
-                  data.bodyweight ? data.weight == null : data.weight != null,
-                {
-                  message:
-                    'Weight must be specified or bodyweight must be toggled',
-                  path: ['weight'],
-                },
-              ),
-          )
-          .min(1, { message: 'Add at least one set, rep, and weight scheme' }),
-      }),
-    )
-    .min(1, { message: 'Add at least one exercise' }),
 });
 
 export const logTrainingSessionFormSchema = z.discriminatedUnion('type', [

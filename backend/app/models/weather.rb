@@ -1,4 +1,6 @@
-class TrainingSessionWeather < ApplicationRecord
+class Weather < ApplicationRecord
+  self.table_name = "training_session_weathers"
+
   belongs_to :training_session
 
   before_save :trim_conditions

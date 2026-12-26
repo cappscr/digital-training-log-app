@@ -10,13 +10,13 @@ import { Field } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
 import { IntegerInputWithHiddenLabel } from '../IntegerInputWithHiddenLabel';
 import { WeightInput } from '../WeightInput';
-import type { StrengthFormValues } from './logTrainingSessionSchemas';
+import type { StrengthExercisesFormValues } from './strengthExercisesSchema';
 
 type SchemePath = `exercises.${number}.schemes.${number}`;
 
 interface StrengthExerciseSetRepWeightSchemeProps {
-  control: Control<StrengthFormValues>;
-  setValue: UseFormSetValue<StrengthFormValues>;
+  control: Control<StrengthExercisesFormValues>;
+  setValue: UseFormSetValue<StrengthExercisesFormValues>;
   formId: string;
   schemePath: SchemePath;
   onRemove: () => void;
@@ -36,13 +36,13 @@ export const StrengthExerciseSetRepWeightScheme = ({
     <div className="col-span-full grid grid-cols-subgrid">
       <IntegerInputWithHiddenLabel
         control={control}
-        formId="log-workout-form"
+        formId="strength-exercises-form"
         label="Sets"
         name={`${schemePath}.sets`}
       />
       <IntegerInputWithHiddenLabel
         control={control}
-        formId="log-workout-form"
+        formId="strength-exercises-form"
         label="Reps"
         name={`${schemePath}.reps`}
       />

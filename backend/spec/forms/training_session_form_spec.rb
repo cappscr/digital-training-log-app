@@ -144,58 +144,50 @@ RSpec.describe TrainingSessionForm do
         expect(training_session.sport_details[:exercises]).to be_nil
       end
 
-      it "updates an exercise and the strength session heart rate" do
+      it "updates the strength session heart rate" do
         training_session = create(:training_session, :strength_training, user: user)
-        exercise = training_session.sport_details.exercises.first
 
         described_class.new(
           training_session,
           {
             sport_details: {
-              average_heart_rate: 128,
-              exercises: [ exercise_attributes(id: exercise.id, name: "back squat", weight: 205, position: 1) ]
+              average_heart_rate: 128
             }
           }
         ).save
 
         training_session.reload
         expect(training_session.sport_details.average_heart_rate).to eq(128)
-        expect(training_session.sport_details.exercises.map(&:name)).to eq([ "back squat" ])
-        expect(training_session.sport_details.exercises.map(&:weight)).to eq([ 205 ])
       end
 
-      it "adds an exercise" do
-        training_session = create(:training_session, :strength_training, user: user)
-        existing = training_session.sport_details.exercises.first
+      it "destroys the weather when switching from outdoor to indoor" do
+        training_session = create(:training_session, :outdoor, user: user)
+        weather = create(:weather, training_session: training_session)
 
         described_class.new(
           training_session,
-          {
-            sport_details: { exercises: [
-              exercise_attributes(id: existing.id, name: existing.name, position: 1),
-              exercise_attributes(name: "deadlift", position: 2)
-            ] }
-          }
+          { location_type: "indoor", sport_details: { kind: "running", distance: 10, distance_unit: "mi", elevation_gain: 400 } }
         ).save
 
-        expect(training_session.reload.sport_details.exercises.map(&:name)).to eq([ "squats", "deadlift" ])
+        training_session.reload
+        expect(training_session.weather).to be_nil
+        expect(Weather.exists?(weather.id)).to be false
       end
 
-      it "removes an exercise omitted from the payload" do
-        training_session = create(:training_session, :strength_training, user: user)
-        details = training_session.sport_details
-        keep = details.exercises.first
-        remove = create(:strength_training_exercise, session: details, name: "bench press", position: 2)
+      it "does not raise if the training session switches from outdoor to indoor but has no weather" do
+        training_session = create(:training_session, :outdoor, user: user)
 
         described_class.new(
           training_session,
-          {
-            sport_details: { exercises: [ exercise_attributes(id: keep.id, name: keep.name, position: 1) ] }
-          }
+          { location_type: "indoor", sport_details: { kind: "running", distance: 10, distance_unit: "mi", elevation_gain: 400 } }
         ).save
 
-        expect(training_session.reload.sport_details.exercises.map(&:id)).to eq([ keep.id ])
-        expect(StrengthTrainingExercise.exists?(remove.id)).to be(false)
+        training_session.reload
+        expect(training_session.weather).to be_nil
+        expect(training_session.location_type).to eq("indoor")
+        expect(training_session.sport_details.distance).to eq(10)
+        expect(training_session.sport_details.distance_unit).to eq("mi")
+        expect(training_session.sport_details.elevation_gain).to eq(400)
       end
     end
   end

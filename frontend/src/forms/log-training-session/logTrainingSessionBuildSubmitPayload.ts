@@ -26,21 +26,7 @@ const buildSportDetailsSubmit = (values: LogTrainingSessionFormValues) => {
         average_cadence: values.average_cadence ?? null,
       };
     case 'strength_training':
-      return {
-        exercises: values.exercises
-          .flatMap((exercise) =>
-            exercise.schemes.map((scheme) => ({
-              name: exercise.name,
-              ...scheme,
-              weight: scheme.bodyweight ? null : scheme.weight,
-              weight_unit: scheme.bodyweight ? null : scheme.weight_unit,
-            })),
-          )
-          .map((exercise, index) => ({
-            ...exercise,
-            position: index + 1,
-          })),
-      };
+      return {};
     default:
       console.warn('Unsupported sport type');
       return {};
@@ -61,18 +47,6 @@ export const buildSubmitPayload = (
     duration_seconds: parseDuration(values.duration),
     location_type: values.indoor_or_outdoor,
     notes: values.notes,
-    ...(values.temperature != null ||
-    values.humidity != null ||
-    Boolean(values.conditions?.trim())
-      ? {
-          weather_conditions: {
-            temperature: values.temperature ?? null,
-            temperature_unit: values.temperature_unit ?? null,
-            humidity: values.humidity ?? null,
-            conditions: values.conditions ?? null,
-          },
-        }
-      : {}),
   };
 
   const sharedSportDetails = {

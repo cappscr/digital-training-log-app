@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { Link, useMatches } from 'react-router';
+import { generatePath, Link, useMatches } from 'react-router';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -14,6 +14,8 @@ import { hasHandle } from '@/lib/routeHelpers';
 
 export const ContextBar = () => {
   const matches = useMatches();
+  const params =
+    matches.findLast((match) => match.params.trainingSessionId)?.params ?? {};
   const breadcrumbs = matches.findLast(hasHandle)?.handle.breadcrumbs;
   const { isMobile } = useSidebar();
 
@@ -44,7 +46,9 @@ export const ContextBar = () => {
                       ) : (
                         <BreadcrumbLink
                           render={
-                            <Link to={breadcrumb.to}>{breadcrumb.label}</Link>
+                            <Link to={generatePath(breadcrumb.to, params)}>
+                              {breadcrumb.label}
+                            </Link>
                           }
                         />
                       )}

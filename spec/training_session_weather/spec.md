@@ -11,20 +11,20 @@ Related intent: [`intent/training_session_weather/intent.md`](../../intent/train
 
 ## Summary
 
-An outdoor training session can record optional weather: temperature with a unit, humidity, and a free-form conditions string. The log form shows those fields only when the session is outdoor. The training session card shows whatever was saved. Indoor sessions do not record weather.
+An outdoor training session can record optional weather: temperature with a unit, humidity, and a free-form conditions string. After the session is saved, outdoor sessions continue to a weather step. The training session card shows whatever was saved. Indoor sessions do not record weather.
 
-`TrainingSession` already has `has_one :training_session_weather, dependent: :destroy`. This spec wires that model through validation, the training-sessions API, the log form, the card, user settings, and seeds.
+`TrainingSession` has `has_one :weather, dependent: :destroy`. The model is `Weather`; the table is `training_session_weathers`. Weather is written through a nested resource, not through session create or update.
 
 ## Outcomes (acceptance)
 
 A signed-in user can:
 
-1. Enter an optional temperature, humidity, and conditions while logging or editing an outdoor session.
-2. Leave all three blank and save an outdoor session with no weather row.
+1. Enter an optional temperature, humidity, and conditions on the weather step after logging or editing an outdoor session.
+2. Leave all three blank, or skip the weather step, and finish an outdoor session with no weather row.
 3. See saved weather on the training session card, in the order conditions, temperature, humidity.
 4. Edit weather on an existing outdoor session, including clearing it.
 5. Change an outdoor session to indoor and have its weather row removed.
-6. Choose a default temperature unit of `f` or `c` in Settings. New outdoor sessions open with that unit. Sessions already saved keep the unit they were stored with.
+6. Choose a default temperature unit of `f` or `c` in Settings. New outdoor weather forms open with that unit. Sessions already saved keep the unit they were stored with.
 
 Out of scope:
 
@@ -36,7 +36,7 @@ Out of scope:
 
 ## Domain model
 
-`TrainingSessionWeather` belongs to `TrainingSession`. The session id is unique. Primary key is a string UUID. The client may supply it on create; the database supplies one when the request omits it. Destroying the session destroys the weather row.
+`Weather` belongs to `TrainingSession`. The session id is unique. Primary key is a string UUID. The client may supply it on create; the database supplies one when the request omits it. Destroying the session destroys the weather row.
 
 | Field | Type | Required | Allowed values |
 | --- | --- | --- | --- |
@@ -45,17 +45,17 @@ Out of scope:
 | `humidity` | integer | No | 0 through 100 |
 | `conditions` | string | No | Free text, stored trimmed and otherwise as typed |
 
-`temperature` stays decimal 4,1 so a Celsius value can keep one decimal place. Change `humidity` from decimal 4,1 to an integer. There is no database default on `temperature_unit`. A row with humidity or conditions and no temperature stores `temperature_unit` as null.
+`temperature` stays decimal 4,1 so a Celsius value can keep one decimal place. `humidity` is an integer. There is no database default on `temperature_unit`. A row with humidity or conditions and no temperature stores `temperature_unit` as null.
 
-The user-setting default `f` is the form default for a new session. It is not stamped onto a weather row that has no temperature.
+The user-setting default `f` is the form default for a new weather step. It is not stamped onto a weather row that has no temperature.
 
 ### When a row exists
 
 A weather row exists only when at least one of `temperature`, `humidity`, or `conditions` is present after trimming `conditions`.
 
-- An outdoor create or update with all three blank does not create a row.
-- An update that clears all three destroys the existing row.
-- Saving `location_type` as `indoor` destroys any existing weather row and ignores a weather payload.
+- An outdoor weather create with all three blank does not create a row and returns 204.
+- A weather update that clears all three destroys the existing row and returns 204.
+- Saving the session with `location_type` `indoor` destroys any existing weather row.
 - A temperature unit without a temperature does not create a row and is not stored.
 - A temperature without `f` or `c` is invalid.
 
@@ -65,31 +65,63 @@ No other normalization. `"Sunny"` and `"sunny"` both persist as entered.
 
 ## API
 
-Weather is nested on the existing training-session resource. Create, update, show, and index use the same object. Index includes the association.
+Weather is a nested resource on the training session. Session create, update, show, and index do not accept a weather payload. Show and index include the association.
 
 ```json
-"weather_conditions": {
+"weather": {
   "id": "<uuid>",
-  "temperature": "72.0",
+  "temperature": 72.0,
   "temperature_unit": "f",
   "humidity": 88,
   "conditions": "Sunny"
 }
 ```
 
-The key is `null` when the session has no weather row. `temperature` is a decimal string or `null`. `humidity` is an integer or `null`. `conditions` is a string or `null`.
+The key is `null` when the session has no weather row. `temperature` is a number or `null`. `humidity` is an integer or `null`. `conditions` is a string or `null`.
 
-Permit `id`, `temperature`, `temperature_unit`, `humidity`, and `conditions`. On update, ignore a client-supplied weather `id` that does not match the persisted row. A missing `id` on create is fine.
+### Create
 
-Invalid temperature, unit, or humidity is a 422 validation error on `weather_conditions/<field>`, using the same problem+json shape as other training-session fields.
+`POST /api/v1/training_sessions/:training_session_id/weather`
+
+Permit `id`, `temperature`, `temperature_unit`, `humidity`, and `conditions`. A missing `id` is fine.
+
+- Success with at least one weather value → 201 and `{ "weather": { ... } }`.
+- All three values blank → 204, no row created.
+- Indoor session → 400, `"Weather cannot be logged for indoor training sessions"`.
+- Weather already present → 409, `"Weather already exists for training session"`. The client should PATCH instead.
+- Invalid temperature, unit, or humidity → 422 with pointers such as `#/weather/temperature`.
+
+### Update
+
+`PATCH /api/v1/training_sessions/:training_session_id/weather`
+
+Permit `temperature`, `temperature_unit`, `humidity`, and `conditions`. Client-supplied weather `id` is not accepted.
+
+- Success with at least one weather value → 200 and `{ "weather": { ... } }`.
+- All three values blank → destroy the row and return 204.
+- No weather row → 404.
+- Indoor session → 400, same detail as create.
+- Invalid fields → 422 with the same `#/weather/<field>` pointers.
+
+Ownership is scoped through `current_user.training_sessions`. Another user’s session, or an unknown id, is 404.
 
 ---
 
 ## Frontend
 
-### Log form
+### Weather step
 
-`WeatherConditionsFields` renders inside the log training session form when `indoor_or_outdoor` is `outdoor`. Indoor hides the fields.
+Route: `/training-sessions/:id/weather`. Title: Weather Conditions.
+
+The session step does not collect weather. After a successful session save:
+
+- Strength sessions go to the exercises step first. An outdoor strength session then continues to weather.
+- Outdoor running and cross training go to weather.
+- Indoor non-strength sessions return to the list.
+
+If the user opens the weather route for an indoor session, the app toasts that weather is not available for indoor sessions and redirects to edit.
+
+`WeatherFields` renders temperature, humidity, and conditions.
 
 | Field | Control | Rules |
 | --- | --- | --- |
@@ -100,7 +132,9 @@ Invalid temperature, unit, or humidity is a 422 validation error on `weather_con
 
 The suggestion list is the full set offered in the control. The submitted string is not rewritten to one of those values.
 
-Submitting an outdoor session sends `training_session_weather` only when at least one of the three values is present. The payload omits `temperature_unit` when temperature is empty. Submitting an indoor session omits weather.
+Submit uses `POST` when the session has no weather and `PATCH` when it does. Create sends a client UUID. The payload always includes the three weather values; the API decides whether to persist or skip a row. After save, the user returns to the training sessions list.
+
+**Skip and continue** returns to the list without writing weather. **Back to edit training session** returns to the session step.
 
 ### Training session card
 
@@ -132,13 +166,13 @@ Temperature and humidity use accessible names that include the value and unit, i
 
 ## Seeding
 
-`training_sessions.csv` gains a `temperature_unit` column immediately after `temperature`. Existing numeric temperatures are Fahrenheit, so those cells are `f`. Leave `temperature_unit` blank when temperature is blank.
+`training_sessions.csv` has a `temperature_unit` column immediately after `temperature`. Existing numeric temperatures are Fahrenheit, so those cells are `f`. Leave `temperature_unit` blank when temperature is blank.
 
-For each outdoor row, create a weather row when at least one of `temperature`, `humidity`, or `conditions` is present. Copy `temperature_unit` when temperature is present. Skip weather columns on indoor rows.
+For each outdoor row, create a `Weather` row when at least one of `temperature`, `humidity`, or `conditions` is present. Copy `temperature_unit` when temperature is present. Skip weather columns on indoor rows.
 
 ---
 
 ## Related specs
 
-- [`spec/training_sessions/spec.md`](../training_sessions/spec.md) — parent session. Weather is a parent association, shared by every sport.
+- [`spec/training_sessions/spec.md`](../training_sessions/spec.md) — parent session and multi-step log/edit flow. Weather is a parent association, shared by every sport.
 - [`spec/user_settings/spec.md`](../user_settings/spec.md) — `default_temperature_unit`.

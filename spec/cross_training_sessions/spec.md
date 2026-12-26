@@ -34,7 +34,6 @@ Out of scope for this slice:
 
 - Strength training and supplementary training (including any decision about the unfinished `SupplementaryTrainingSession` delegated type — specified in [`spec/strength_training_sessions/spec.md`](../strength_training_sessions/spec.md)).
 - Cycling/swimming as distinct sport types (beyond enabling the cross-training catch-all path).
-- Weather capture UI/API (still specified on the parent domain; not wired for any sport yet).
 - GPS watch links.
 - Changing sport type on edit (e.g. converting a run into cross training). Create as the chosen sport; edit stays within that sport. Disabled sport select should show a field description telling the user to delete the session if they want a different sport.
 - Summaries / aggregation of cross training volume.
@@ -110,7 +109,7 @@ Factory examples (`"Uphill Treadmill"`, `"Aqua Jogging"`) remain valid `activity
 
 ### Weather, GPS, tags/types
 
-- Weather remains a parent `TrainingSession` concern (outdoor). Not implemented in API/UI for any sport; do not block cross training on weather.
+- Weather remains a parent `TrainingSession` concern (outdoor). Outdoor cross training sessions continue to the weather step after the session is saved. See [`spec/training_session_weather/spec.md`](../training_session_weather/spec.md).
 - No cross-training-specific tags/types tables (unlike running). Activity string covers categorization for v1.
 - No cadence field (not in schema).
 - Tags on other sports (including a future “cross training” tag meaning) are out of scope; see intent.
@@ -239,9 +238,10 @@ Use a type guard or `sport_details_type` discriminant everywhere the UI branches
    - Always: date/time, sport, indoor/outdoor, duration, notes.
    - Cross training: activity (primary sport field), then optional distance, elevation, HR.
    - Running: distance, pace (read-only), elevation, HR, cadence.
-5. Submit payload: set `sport_details.kind` and only include fields for that sport; generate client UUIDs for both parent and sport detail on create.
-6. Edit mode: prefill from `sport_details_type`; keep sport selector disabled on edit (sport is fixed) **or** show read-only sport label — do not allow switching sports mid-edit.
-7. Primary submit = default shadcn button; Cancel = outline (matches design skill Actions guidance). Destructive delete stays on the card with confirm dialog (already correct: outline trigger, destructive confirm).
+5. Submit payload: set `sport_details.kind` and only include fields for that sport; generate client UUIDs for both parent and sport detail on create. Weather is not part of this payload.
+6. After a successful save, indoor sessions return to the list. Outdoor sessions continue to `/training-sessions/:id/weather`.
+7. Edit mode: prefill from `sport_details_type`; keep sport selector disabled on edit (sport is fixed) **or** show read-only sport label — do not allow switching sports mid-edit.
+8. Primary submit = default shadcn button; Cancel = outline (matches design skill Actions guidance). Destructive delete stays on the card with confirm dialog (already correct: outline trigger, destructive confirm).
 
 ### List card (`TrainingSessionCard.tsx`)
 
@@ -336,7 +336,7 @@ When implementing, update the parent spec to reflect current reality and this fe
    Parent text currently implies every session has a duration. Align with implementation: duration is stored on the parent when present; running and cross training allow duration **or** distance. Strength may later require duration only.
 
 4. **Weather**  
-   Mark weather as specified-but-unimplemented for all sports so implementers do not assume outdoor CT must collect weather in this slice.
+   Weather is implemented as a parent outdoor association and a later form step. Outdoor cross training uses that shared weather step. Details: [`spec/training_session_weather/spec.md`](../training_session_weather/spec.md).
 
 5. **GPS watch links**  
    Keep as future; not part of CT.
@@ -355,7 +355,7 @@ Optional, only if that doc discusses seed/tag vocabulary:
 
 ## Areas of concern / residual follow-ups
 
-Most earlier conflicts are resolved by the intent or by decisions elsewhere in this spec (same list/card UX; weather and tags out of scope; seed `cross_training` → sport type with CSV header cleanup; auth/ownership rules under API; API `kind` values `running` | `cross_training`).
+Most earlier conflicts are resolved by the intent or by decisions elsewhere in this spec (same list/card UX; tags out of scope; seed `cross_training` → sport type with CSV header cleanup; auth/ownership rules under API; API `kind` values `running` | `cross_training`). Weather is specified on the parent domain and collected on the shared outdoor weather step.
 
 What remains in-doc only:
 

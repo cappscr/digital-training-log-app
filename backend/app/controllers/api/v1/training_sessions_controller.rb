@@ -7,7 +7,7 @@ module Api
 
       def index
         @training_sessions = current_user.training_sessions
-          .includes(:weather_conditions, sport_details: :exercises)
+          .includes(:weather, sport_details: :exercises)
           .then { |scope| apply_date_range(scope) }
           .order(session_date: :desc, session_time: :desc)
 
@@ -83,13 +83,6 @@ module Api
             :duration_seconds,
             :location_type,
             :notes,
-            weather_conditions: [
-              :id,
-              :temperature,
-              :temperature_unit,
-              :humidity,
-              :conditions
-            ],
             sport_details: [
               :id,
               :kind,
@@ -99,17 +92,7 @@ module Api
               :elevation_gain,
               :elevation_unit,
               :average_cadence,
-              :average_heart_rate,
-              exercises: [ [
-                :id,
-                :name,
-                :sets,
-                :reps,
-                :weight,
-                :weight_unit,
-                :bodyweight,
-                :position
-              ] ]
+              :average_heart_rate
             ]
           ]
         )
@@ -123,12 +106,6 @@ module Api
             :duration_seconds,
             :location_type,
             :notes,
-            weather_conditions: [
-              :temperature,
-              :temperature_unit,
-              :humidity,
-              :conditions
-            ],
             sport_details: [
               :activity,
               :distance,
@@ -136,17 +113,7 @@ module Api
               :elevation_gain,
               :elevation_unit,
               :average_cadence,
-              :average_heart_rate,
-              exercises: [ [
-                :id,
-                :name,
-                :sets,
-                :reps,
-                :weight,
-                :weight_unit,
-                :bodyweight,
-                :position
-              ] ]
+              :average_heart_rate
             ]
           ]
         )

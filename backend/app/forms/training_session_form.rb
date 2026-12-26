@@ -7,8 +7,6 @@ class TrainingSessionForm
     "strength_training" => %i[id average_heart_rate]
   }.freeze
 
-  WEATHER_ATTRIBUTES = %i[temperature temperature_unit humidity conditions].freeze
-
   SPORT_CLASSES = {
     "running" => RunningTrainingSession,
     "cross_training" => CrossTrainingSession,
@@ -26,15 +24,10 @@ class TrainingSessionForm
 
     if training_session.new_record?
       assign_create(sport_details_attributes)
-      training_session.build_weather_conditions(weather_attributes(include_id: true)) if training_session.outdoor? && any_weather_attribute_present?
     else
+      # If the training session is switching from outdoor to indoor, we need to destroy the weather
+      training_session.weather.mark_for_destruction if training_session.location_type == "outdoor" && attributes[:location_type] == "indoor" && training_session.weather.present?
       assign_update(sport_details_attributes)
-      if training_session.indoor? || !any_weather_attribute_present?
-        training_session.weather_conditions&.mark_for_destruction
-      else
-        weather = training_session.weather_conditions || training_session.build_weather_conditions
-        weather.assign_attributes(weather_attributes(include_id: false))
-      end
     end
 
     training_session.save!
@@ -60,7 +53,6 @@ class TrainingSessionForm
     training_session.sport_details.assign_attributes(
       sport_attributes(kind, sport_details_attributes, include_id: false)
     )
-    sync_strength_exercises(training_session.sport_details, sport_details_attributes) if kind == "strength_training"
   end
 
   def build_sport_details(sport_details_attributes)
@@ -72,7 +64,6 @@ class TrainingSessionForm
     end
 
     details = sport_class.new(sport_attributes(kind, sport_details_attributes, include_id: true))
-    sync_strength_exercises(details, sport_details_attributes) if kind == "strength_training"
     details
   end
 
@@ -85,23 +76,6 @@ class TrainingSessionForm
     keys = SPORT_ATTRIBUTES.fetch(kind)
     keys -= [ :id ] unless include_id
     sport_details_attributes.slice(*keys)
-  end
-
-  def weather_attributes(include_id:)
-    return nil unless attributes[:weather_conditions].present?
-    keys = include_id ? [ :id, *WEATHER_ATTRIBUTES ] : WEATHER_ATTRIBUTES
-    attributes[:weather_conditions].slice(*keys)
-  end
-
-  def any_weather_attribute_present?
-    weather = attributes[:weather_conditions]
-    return false if weather.blank?
-
-    weather[:temperature].present? || weather[:humidity].present? || weather[:conditions].present?
-  end
-
-  def sync_strength_exercises(details, sport_details_attributes)
-    details.sync_exercises(sport_details_attributes[:exercises])
   end
 
   def kind_for(sport_details_type)

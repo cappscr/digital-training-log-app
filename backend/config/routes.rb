@@ -18,7 +18,10 @@ Rails.application.routes.draw do
       resources :pace_calculator, only: [ :create ], path: "pace-calculator"
       resources :account_activations, only: [ :create, :update ], path: "account-activation"
       resources :password_resets, only: [ :create, :update ], path: "password-reset"
-      resources :training_sessions, only: [ :create, :destroy, :index, :show, :update ]
+      resources :training_sessions, only: [ :create, :destroy, :index, :show, :update ] do
+        resource :weather, only: [ :create, :update ]
+        resource :strength_training_exercises, only: [ :create, :update ], path: "strength-exercises"
+      end
       resources :running_shoes, only: [ :create, :destroy, :index, :show, :update ] do
         post "retirement", on: :member, action: :retire
       end

@@ -1,2 +1,3 @@
 export { TrainingSessionsPage } from './TrainingSessions';
-export { CreateOrEditTrainingSessionPage } from './CreateOrEditTrainingSession';
+export { EditTrainingSessionPage } from './EditTrainingSession';
+export { CreateTrainingSessionPage } from './CreateTrainingSession';

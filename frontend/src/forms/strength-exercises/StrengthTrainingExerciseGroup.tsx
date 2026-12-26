@@ -14,13 +14,13 @@ import {
 } from '@/components/ui/field';
 import { StrengthTrainingExerciseNameField } from '../StrengthTrainingExerciseNameField';
 import { StrengthExerciseSetRepWeightScheme } from './StrengthExerciseSetRepWeightScheme';
-import type { StrengthFormValues } from './logTrainingSessionSchemas';
+import type { StrengthExercisesFormValues } from './strengthExercisesSchema';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 
 interface StrengthTrainingExerciseGroupProps {
-  control: Control<StrengthFormValues>;
+  control: Control<StrengthExercisesFormValues>;
   index: number;
-  setValue: UseFormSetValue<StrengthFormValues>;
+  setValue: UseFormSetValue<StrengthExercisesFormValues>;
   onRemove: () => void;
 }
 
@@ -48,7 +48,7 @@ export const StrengthTrainingExerciseGroup = ({
       <div className="flex flex-row items-center justify-between">
         <StrengthTrainingExerciseNameField
           control={control}
-          formId="log-workout-form"
+          formId="strength-exercises-form"
           name={`exercises.${index}.name`}
         />
         <Button
@@ -81,7 +81,7 @@ export const StrengthTrainingExerciseGroup = ({
             key={field.id}
             control={control}
             schemePath={`exercises.${index}.schemes.${schemeIndex}`}
-            formId="log-workout-form"
+            formId="strength-exercises-form"
             setValue={setValue}
             onRemove={() => remove(schemeIndex)}
           />
