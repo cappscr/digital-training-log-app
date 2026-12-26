@@ -26,9 +26,7 @@ class TrainingSessionForm
       assign_create(sport_details_attributes)
     else
       # If the training session is switching from outdoor to indoor, we need to destroy the weather
-      if training_session.location_type == "outdoor" && attributes[:location_type] == "indoor" && training_session.weather.present?
-        training_session.weather.destroy!
-      end
+      training_session.weather.mark_for_destruction if training_session.location_type == "outdoor" && attributes[:location_type] == "indoor" && training_session.weather.present?
       assign_update(sport_details_attributes)
     end
 
