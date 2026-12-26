@@ -66,12 +66,15 @@ export const WeatherDetailsForm = () => {
       );
       navigate(`/training-sessions?to=${trainingSessionToEdit.session_date}`);
     } catch (apiError) {
-      if (isApiError(apiError) && apiError.status === 422) {
+      if (
+        isApiError(apiError) &&
+        (apiError.status === 422 || apiError.status === 409)
+      ) {
         const errors = apiError.data?.errors;
         const field = errors?.[0]?.pointer.replace(/^#\/weather\/?/, '');
         const message = errors?.[0]
           ? toSentenceCase([field, errors[0].detail].filter(Boolean).join(' '))
-          : UNEXPECTED_ERROR_MESSAGE;
+          : (apiError.data?.detail ?? UNEXPECTED_ERROR_MESSAGE);
         form.setError('root', { message });
       } else {
         form.setError('root', { message: UNEXPECTED_ERROR_MESSAGE });
