@@ -159,6 +159,36 @@ RSpec.describe TrainingSessionForm do
         training_session.reload
         expect(training_session.sport_details.average_heart_rate).to eq(128)
       end
+
+      it "destroys the weather when switching from outdoor to indoor" do
+        training_session = create(:training_session, :outdoor, user: user)
+        weather = create(:weather, training_session: training_session)
+
+        described_class.new(
+          training_session,
+          { location_type: "indoor", sport_details: { kind: "running", distance: 10, distance_unit: "mi", elevation_gain: 400 } }
+        ).save
+
+        training_session.reload
+        expect(training_session.weather).to be_nil
+        expect(Weather.exists?(weather.id)).to be false
+      end
+
+      it "does not raise if the training session switches from outdoor to indoor but has no weather" do
+        training_session = create(:training_session, :outdoor, user: user)
+
+        described_class.new(
+          training_session,
+          { location_type: "indoor", sport_details: { kind: "running", distance: 10, distance_unit: "mi", elevation_gain: 400 } }
+        ).save
+
+        training_session.reload
+        expect(training_session.weather).to be_nil
+        expect(training_session.location_type).to eq("indoor")
+        expect(training_session.sport_details.distance).to eq(10)
+        expect(training_session.sport_details.distance_unit).to eq("mi")
+        expect(training_session.sport_details.elevation_gain).to eq(400)
+      end
     end
   end
 end

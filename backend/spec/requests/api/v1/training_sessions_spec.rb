@@ -156,6 +156,17 @@ RSpec.describe "Training Sessions", type: :request do
           expect(training_session.reload.notes).not_to eq("This is a test training session")
         end
       end
+
+      context "when the training session is switching from outdoor to indoor" do
+        let(:outdoor_training_session) { create(:training_session, :outdoor, user: user) }
+        let!(:weather) { create(:weather, training_session: outdoor_training_session) }
+        it "destroys the weather" do
+          put api_v1_training_session_path(outdoor_training_session.id), params: { training_session: { location_type: "indoor", sport_details: { kind: "running", distance: 10, distance_unit: "mi", elevation_gain: 400 } } }, headers: auth_headers
+          expect(response).to have_http_status(:ok)
+          expect(outdoor_training_session.reload.weather).to be_nil
+          expect(Weather.exists?(weather.id)).to be false
+        end
+      end
     end
   end
 
