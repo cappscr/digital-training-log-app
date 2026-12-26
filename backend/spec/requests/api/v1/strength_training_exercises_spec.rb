@@ -53,6 +53,28 @@ RSpec.describe "Strength Training Exercises", type: :request do
         end
       end
 
+      context "with a training session that is not owned by the user" do
+        let(:other_user) { create(:user, :activated, email: "other@example.com") }
+        let(:other_user_training_session) { create(:training_session, :strength_training, user: other_user) }
+        it "does not create new exercises and returns a 404 Not Found error" do
+          expect {
+            post api_v1_training_session_strength_training_exercises_path(other_user_training_session), params: {
+              exercises: [
+                {
+                  name: "Bench Press",
+                  sets: 3,
+                  reps: 10,
+                  weight: 100,
+                  weight_unit: "lbs",
+                  bodyweight: false,
+                  position: 1
+                }
+              ] }, headers: auth_headers
+          }.not_to change(StrengthTrainingExercise, :count)
+          expect(response).to have_http_status(:not_found)
+        end
+      end
+
       context "with a non-strength training session" do
         it "does not create new exercises and returns a 400 Bad Request error" do
           expect {
@@ -250,6 +272,28 @@ RSpec.describe "Strength Training Exercises", type: :request do
         it "does not update exercises and returns a 404 Not Found error" do
           expect {
             put api_v1_training_session_strength_training_exercises_path(999999999), params: {
+              exercises: [
+                {
+                  name: "Bench Press",
+                  sets: 3,
+                  reps: 10,
+                  weight: 100,
+                  weight_unit: "lbs",
+                  bodyweight: false,
+                  position: 1
+                }
+              ] }, headers: auth_headers
+          }.not_to change(StrengthTrainingExercise, :count)
+          expect(response).to have_http_status(:not_found)
+        end
+      end
+
+      context "with a training session that is not owned by the user" do
+        let(:other_user) { create(:user, :activated, email: "other@example.com") }
+        let(:other_user_training_session) { create(:training_session, :strength_training, user: other_user) }
+        it "does not update exercises and returns a 404 Not Found error" do
+          expect {
+            put api_v1_training_session_strength_training_exercises_path(other_user_training_session), params: {
               exercises: [
                 {
                   name: "Bench Press",

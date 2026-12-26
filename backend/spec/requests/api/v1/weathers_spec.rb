@@ -44,6 +44,23 @@ RSpec.describe "Weather Conditions", type: :request do
         end
       end
 
+      context "with a training session that is not owned by the user" do
+        let(:other_user) { create(:user, :activated, email: "other@example.com") }
+        let(:other_user_training_session) { create(:training_session, :strength_training, user: other_user) }
+        it "does not create a new weather and returns a 404 Not Found error" do
+          expect {
+            post api_v1_training_session_weather_path(other_user_training_session), params: {
+              weather: {
+                temperature: 20,
+                temperature_unit: "C",
+                humidity: 50,
+                conditions: "sunny"
+              } }, headers: auth_headers
+          }.not_to change(Weather, :count)
+          expect(response).to have_http_status(:not_found)
+        end
+      end
+
       context "with an indoor training session" do
         let(:training_session) { create(:training_session, :indoor, user: user) }
         it "does not create a new weather and returns a 400 Bad Request error" do
@@ -198,6 +215,23 @@ RSpec.describe "Weather Conditions", type: :request do
               } },
               headers: auth_headers
           }.not_to change { weather.reload.attributes }
+          expect(response).to have_http_status(:not_found)
+        end
+      end
+
+      context "with a training session that is not owned by the user" do
+        let(:other_user) { create(:user, :activated, email: "other@example.com") }
+        let(:other_user_training_session) { create(:training_session, :strength_training, user: other_user) }
+        it "does not update weather and returns a 404 Not Found error" do
+          expect {
+            patch api_v1_training_session_weather_path(other_user_training_session), params: {
+              weather: {
+                temperature: 20,
+                temperature_unit: "C",
+                humidity: 50,
+                conditions: "sunny"
+              } }, headers: auth_headers
+          }.not_to change(Weather, :count)
           expect(response).to have_http_status(:not_found)
         end
       end
