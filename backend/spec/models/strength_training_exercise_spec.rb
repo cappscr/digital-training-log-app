@@ -128,8 +128,10 @@ RSpec.describe StrengthTrainingExercise, type: :model do
     it "is destroyed when the strength training session is destroyed" do
       strength_training_session = create(:strength_training_session)
       strength_training_exercise = create(:strength_training_exercise, session: strength_training_session)
+      second_strength_training_exercise = create(:strength_training_exercise, session: strength_training_session)
       expect { strength_training_session.destroy }.to change(StrengthTrainingExercise, :count).by(-2)
       expect(StrengthTrainingExercise.exists?(strength_training_exercise.id)).to be false
+      expect(StrengthTrainingExercise.exists?(second_strength_training_exercise.id)).to be false
     end
   end
 end

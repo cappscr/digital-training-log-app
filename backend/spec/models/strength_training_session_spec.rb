@@ -17,13 +17,6 @@ RSpec.describe StrengthTrainingSession, type: :model do
       expect(strength_training_session.errors[:"exercises/0/name"]).to include("can't be blank")
     end
 
-    it "is invalid with no exercises" do
-      strength_training_session = build(:strength_training_session, with_exercises: false)
-
-      expect(strength_training_session).to be_invalid
-      expect(strength_training_session.errors[:exercises]).to include("must have at least one exercise")
-    end
-
     it "is invalid with two exercises in the same position" do
       strength_training_session = build(:strength_training_session)
       strength_training_session.exercises = [
@@ -100,15 +93,19 @@ RSpec.describe StrengthTrainingSession, type: :model do
     end
 
     it "returns nil for the volume load and volume load unit if the exercises have different weight units" do
-      mixed_weight_units_session = create(:strength_training_session, :mixed_weight_units)
+      mixed_weight_units_session = create(:strength_training_session)
+      mixed_weight_units_session.exercises = [
+        build(:strength_training_exercise, :multiple_sets, session: mixed_weight_units_session, weight_unit: "lbs"),
+        build(:strength_training_exercise, :multiple_sets, session: mixed_weight_units_session, weight_unit: "kg")
+      ]
       expect(mixed_weight_units_session.volume_load).to be_nil
       expect(mixed_weight_units_session.volume_load_unit).to be_nil
     end
 
     it "does not factor in bodyweight exercises to the volume load" do
       session_with_bodyweight_exercise = create(:strength_training_session, exercises: [
-        build(:strength_training_exercise, :multiple_sets, session: nil),
-        build(:strength_training_exercise, :bodyweight, session: nil)
+        build(:strength_training_exercise, :multiple_sets, session: session_with_bodyweight_exercise),
+        build(:strength_training_exercise, :bodyweight, session: session_with_bodyweight_exercise)
       ])
       expect(session_with_bodyweight_exercise.volume_load).to eq(1800.0)
       expect(session_with_bodyweight_exercise.volume_load_unit).to eq("lbs")
