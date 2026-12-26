@@ -8,8 +8,10 @@ import {
   type UseFormSetValue,
 } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { mutate } from 'swr';
 import { cn } from 'cn';
 import { PlusIcon } from 'lucide-react';
+
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 
@@ -24,11 +26,17 @@ import {
   blankStrengthExerciseScheme,
   defaultValuesFromSession,
 } from './strengthExercisesDefaultValues';
+import { buildSubmitPayload } from './strengthExercisesBuildSubmitPayload';
 
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import type { TrainingSession } from '@/hooks/useTrainingSessions';
-import { errorToast } from '@/lib/toasts';
-import { apiClient } from '@/lib/fetcher';
+import {
+  TRAINING_SESSIONS_KEY,
+  type TrainingSession,
+  type StrengthTrainingExercise,
+} from '@/hooks/useTrainingSessions';
+import { errorToast, successToast } from '@/lib/toasts';
+import { apiClient, isApiError } from '@/lib/fetcher';
+import { toSentenceCase } from '@/lib/utils';
 
 export const StrengthExercisesForm = () => {
   const navigate = useNavigate();
@@ -54,13 +62,35 @@ export const StrengthExercisesForm = () => {
 
   async function handleSubmit(data: StrengthExercisesFormValues) {
     try {
-      await apiClient<{ strengthExercises: StrengthTrainingExercise[] }>(
-        'PATCH',
+      await apiClient<{ exercises: StrengthTrainingExercise[] }>(
+        hasStrengthExercises ? 'PUT' : 'POST',
         `/training_sessions/${trainingSessionToEdit.id}/strength-exercises`,
-        { strengthExercises: data },
+        { ...buildSubmitPayload(data) },
       );
-    } catch (error) {
-      errorToast(UNEXPECTED_ERROR_MESSAGE);
+      await mutate(`/training_sessions/${trainingSessionToEdit.id}`);
+      await mutate(
+        (key) =>
+          typeof key === 'string' && key.startsWith(TRAINING_SESSIONS_KEY),
+      );
+      successToast(
+        `Training session strength exercises ${hasStrengthExercises ? 'updated' : 'saved'}`,
+      );
+      if (trainingSessionToEdit.location_type === 'outdoor') {
+        navigate(`/training-sessions/${trainingSessionToEdit.id}/weather`);
+      } else {
+        navigate(`/training-sessions?to=${trainingSessionToEdit.session_date}`);
+      }
+    } catch (apiError) {
+      if (isApiError(apiError) && apiError.status === 422) {
+        const errors = apiError.data?.errors;
+        const field = errors?.[0]?.pointer.replace(/^#\/exercises\/?/, '');
+        const message = errors?.[0]
+          ? toSentenceCase([field, errors[0].detail].filter(Boolean).join(' '))
+          : UNEXPECTED_ERROR_MESSAGE;
+        form.setError('root', { message });
+      } else {
+        form.setError('root', { message: UNEXPECTED_ERROR_MESSAGE });
+      }
     }
   }
 
