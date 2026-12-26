@@ -44,6 +44,42 @@ RSpec.describe "Weather Conditions", type: :request do
         end
       end
 
+      context "with an indoor training session" do
+        let(:training_session) { create(:training_session, :indoor, user: user) }
+        it "does not create a new weather and returns a 400 Bad Request error" do
+          expect {
+            post api_v1_training_session_weather_path(training_session), params: {
+              weather: {
+                temperature: 20,
+                temperature_unit: "C",
+                humidity: 50,
+                conditions: "sunny"
+              } },
+              headers: auth_headers
+          }.not_to change(Weather, :count)
+          expect(response).to have_http_status(:bad_request)
+          expect(response.parsed_body["detail"]).to eq("Weather cannot be logged for indoor training sessions")
+        end
+      end
+
+      context "with a weather already logged for the training session" do
+        let!(:weather) { create(:weather, training_session: training_session) }
+        it "does not create a new weather and returns a 409 Conflict error" do
+          expect {
+            post api_v1_training_session_weather_path(training_session), params: {
+              weather: {
+                temperature: 20,
+                temperature_unit: "C",
+                humidity: 50,
+                conditions: "sunny"
+              } },
+              headers: auth_headers
+          }.not_to change(Weather, :count)
+          expect(response).to have_http_status(:conflict)
+          expect(response.parsed_body["detail"]).to eq("Weather already exists for training session")
+        end
+      end
+
       context "with missing weather param" do
         it "does not create a new weather and returns a 400 Bad Request error" do
           expect {
@@ -163,6 +199,24 @@ RSpec.describe "Weather Conditions", type: :request do
               headers: auth_headers
           }.not_to change { weather.reload.attributes }
           expect(response).to have_http_status(:not_found)
+        end
+      end
+
+      context "with an indoor training session" do
+        let(:indoor_training_session) { create(:training_session, :indoor, user: user) }
+        it "does not create a new weather and returns a 400 Bad Request error" do
+          expect {
+            patch api_v1_training_session_weather_path(indoor_training_session), params: {
+              weather: {
+                temperature: 20,
+                temperature_unit: "C",
+                humidity: 50,
+                conditions: "sunny"
+              } },
+              headers: auth_headers
+          }.not_to change(Weather, :count)
+          expect(response).to have_http_status(:bad_request)
+          expect(response.parsed_body["detail"]).to eq("Weather cannot be logged for indoor training sessions")
         end
       end
 
