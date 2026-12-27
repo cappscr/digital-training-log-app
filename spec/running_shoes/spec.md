@@ -11,18 +11,18 @@ issues:
 
 Related intents: [`intent/add_running_shoes/intent.md`](../../intent/add_running_shoes/intent.md), [`intent/associate_shoes_to_training_session/intent.md`](../../intent/associate_shoes_to_training_session/intent.md)
 
-This slice is the closet. Attaching a shoe to a session lives on the training session: [`spec/training_sessions/spec.md`](../training_sessions/spec.md). The Gear page reads that association when it shows a first-used date, retires a shoe, or decides whether the shoe can be deleted.
+This slice is the closet. Attaching a shoe to a session is specified in [`spec/training_session_shoes/spec.md`](../training_session_shoes/spec.md). The Gear page reads that association when it shows a first-used date, sorts active shoes by latest use, retires a shoe, or decides whether the shoe can be deleted.
 
 ## Summary
 
-A signed-in user can keep running shoes on a Gear page under Settings. The page lists active shoes above a collapsible retired section. The user can add a shoe, edit an active shoe, retire an active shoe, and delete a shoe that is not on a training session. A retired shoe stays in the list and cannot be edited or made active again.
+A signed-in user can keep running shoes on a Gear page under Settings. The page lists active shoes above a collapsible retired section. Active shoes are sorted with the most recently used pair on top. The user can add a shoe, edit an active shoe, retire an active shoe, and delete a shoe that is not on a training session. A retired shoe stays in the list and cannot be edited or made active again.
 
 ## Outcomes (acceptance)
 
 A signed-in user can:
 
 1. Open Gear from Settings in the sidebar. The current settings form is the General child of that group.
-2. See active shoes above retired shoes. Each section is present when it has no shoes.
+2. See active shoes above retired shoes. Active shoes are ordered by the newest associated session date, latest first. Each section is present when it has no shoes.
 3. Add a shoe from the floating button or from the empty active section. Brand and model are required. Nickname and date first used are optional.
 4. Edit brand, model, nickname, and date first used on an active shoe.
 5. Retire an active shoe from the list. The dialog opens on today's date. A past date is allowed. A future date is not. The date cannot be earlier than the stored date first used, and it cannot be earlier than the newest session that uses the shoe.
@@ -32,8 +32,7 @@ A signed-in user can:
 Out of scope for this slice:
 
 - Mileage on a shoe.
-- Making a retired shoe active again, or editing a retired shoe.
-- Sorting active shoes by most recently used.
+- Making a retired shoe active again, or editing a retired shoe from the Gear form. The session edit flow can move `date_retired` later when a session date moves past that shoe's retirement. See [`spec/training_session_shoes/spec.md`](../training_session_shoes/spec.md).
 - Other kinds of gear. The nav label is Gear. The page only manages running shoes.
 - A unique constraint on brand, model, and nickname. Two identical pairs are allowed.
 
@@ -57,9 +56,9 @@ Index `user_id`. Do not add a unique index on brand, model, or nickname.
 
 `date_retired` null means the shoe is active. A non-null `date_retired` means it is retired.
 
-Create and update strip brand, model, and nickname. They do not accept `date_retired`. Only the retire action writes that column.
+Create and update strip brand, model, and nickname. They do not accept `date_retired`. The retire action writes that column. A confirmed session update can also move `date_retired` to a later session date. See [`spec/training_session_shoes/spec.md`](../training_session_shoes/spec.md).
 
-A retired shoe rejects update. Delete removes a shoe that has no training sessions. A shoe that is on a session cannot be deleted, so delete does not orphan a session row. Deleting a training session removes its shoe rows. The shoe can be deleted again once none remain.
+A retired shoe rejects update on this resource. Delete removes a shoe that has no training sessions. A shoe that is on a session cannot be deleted, so delete does not orphan a session row. Deleting a training session removes its shoe rows. The shoe can be deleted again once none remain.
 
 `date_first_used` stays the date the user typed. The API also returns two dates computed at request time, neither of them a column:
 
@@ -173,7 +172,7 @@ The document title and heading are Gear. One sentence under the heading: shoes y
 
 Two sections, both always rendered.
 
-**Active.** Not collapsible. Shoes with no `date_retired`. Sort by the shown first-used date descending. A shoe with both `date_first_used` and `date_of_first_training_session` null sorts below dated shoes. Break ties with `created_at` descending.
+**Active.** Not collapsible. Shoes with no `date_retired`. Sort by `date_of_latest_training_session` descending. A shoe with a null latest session date sorts below shoes that have one. Break ties with `created_at` descending.
 
 Each row shows brand and model as the title, the nickname when present, and the shown first-used date. That date is the earlier of `date_first_used` and `date_of_first_training_session`, ignoring nulls. Both null reads "Not used yet". Dates render as `Nov 6, 2026`.
 

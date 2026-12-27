@@ -11,7 +11,7 @@ Related intent: [`intent/training_session_weather/intent.md`](../../intent/train
 
 ## Summary
 
-An outdoor training session can record optional weather: temperature with a unit, humidity, and a free-form conditions string. After the session is saved, outdoor sessions continue to a weather step. The training session card shows whatever was saved. Indoor sessions do not record weather.
+An outdoor training session can record optional weather: temperature with a unit, humidity, and a free-form conditions string. After the session is saved, outdoor sessions continue to a weather step, then to shoes. The training session card shows whatever was saved. Indoor sessions do not record weather.
 
 `TrainingSession` has `has_one :weather, dependent: :destroy`. The model is `Weather`; the table is `training_session_weathers`. Weather is written through a nested resource, not through session create or update.
 
@@ -20,7 +20,7 @@ An outdoor training session can record optional weather: temperature with a unit
 A signed-in user can:
 
 1. Enter an optional temperature, humidity, and conditions on the weather step after logging or editing an outdoor session.
-2. Leave all three blank, or skip the weather step, and finish an outdoor session with no weather row.
+2. Leave all three blank, or skip the weather step, and continue to shoes with no weather row.
 3. See saved weather on the training session card, in the order conditions, temperature, humidity.
 4. Edit weather on an existing outdoor session, including clearing it.
 5. Change an outdoor session to indoor and have its weather row removed.
@@ -117,7 +117,7 @@ The session step does not collect weather. After a successful session save:
 
 - Strength sessions go to the exercises step first. An outdoor strength session then continues to weather.
 - Outdoor running and cross training go to weather.
-- Indoor non-strength sessions return to the list.
+- Indoor non-strength sessions go to shoes.
 
 If the user opens the weather route for an indoor session, the app toasts that weather is not available for indoor sessions and redirects to edit.
 
@@ -132,9 +132,9 @@ If the user opens the weather route for an indoor session, the app toasts that w
 
 The suggestion list is the full set offered in the control. The submitted string is not rewritten to one of those values.
 
-Submit uses `POST` when the session has no weather and `PATCH` when it does. Create sends a client UUID. The payload always includes the three weather values; the API decides whether to persist or skip a row. After save, the user returns to the training sessions list.
+Submit uses `POST` when the session has no weather and `PATCH` when it does. Create sends a client UUID. The payload always includes the three weather values; the API decides whether to persist or skip a row. After save, the user continues to `/training-sessions/:id/shoes`.
 
-**Skip and continue** returns to the list without writing weather. **Back to edit training session** returns to the session step.
+**Skip and continue** goes to the shoes step without writing weather. **Back to edit training session** returns to the session step.
 
 ### Training session card
 
@@ -175,4 +175,5 @@ For each outdoor row, create a `Weather` row when at least one of `temperature`,
 ## Related specs
 
 - [`spec/training_sessions/spec.md`](../training_sessions/spec.md) — parent session and multi-step log/edit flow. Weather is a parent association, shared by every sport.
+- [`spec/training_session_shoes/spec.md`](../training_session_shoes/spec.md) — last log/edit step after weather.
 - [`spec/user_settings/spec.md`](../user_settings/spec.md) — `default_temperature_unit`.

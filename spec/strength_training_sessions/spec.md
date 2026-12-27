@@ -16,7 +16,7 @@ Parent domain: [`spec/training_sessions/spec.md`](../training_sessions/spec.md)
 
 Athletes log strength work as a first-class training session. Strength sessions reuse the shared `TrainingSession` shell (date/time, optional duration, indoor/outdoor, notes, ownership) and add a `StrengthTrainingSession` record via the existing delegated-type pattern, plus a list of `StrengthTrainingExercise` rows.
 
-Logging and editing are multi-step. The session step saves the shell and optional average heart rate. Exercises are saved on a later step through a nested resource. Outdoor strength sessions continue to weather after exercises are saved.
+Logging and editing are multi-step. The session step saves the shell and optional average heart rate. Exercises are saved on a later step through a nested resource. Outdoor strength sessions continue to weather after exercises are saved. Every strength session then continues to shoes.
 
 Supplementary training is absorbed by strength. `SupplementaryTrainingSession` is not a delegated type.
 
@@ -45,7 +45,7 @@ Out of scope:
 - Changing the database default for `location_type` (form-only defaults).
 - GPS watch links.
 
-Weather is a parent outdoor concern. Outdoor strength sessions use the weather step after exercises. See [`spec/training_session_weather/spec.md`](../training_session_weather/spec.md).
+Weather is a parent outdoor concern. Outdoor strength sessions use the weather step after exercises. Shoes are a parent concern and the last step for every sport. See [`spec/training_session_weather/spec.md`](../training_session_weather/spec.md) and [`spec/training_session_shoes/spec.md`](../training_session_shoes/spec.md).
 
 ---
 
@@ -55,7 +55,7 @@ Weather is a parent outdoor concern. Outdoor strength sessions use the weather s
 
 | Layer | Responsibility |
 | --- | --- |
-| `TrainingSession` | Ownership (`user`), `session_date`, `session_time`, `duration_seconds` (optional), `location_type`, `notes`, weather association |
+| `TrainingSession` | Ownership (`user`), `session_date`, `session_time`, `duration_seconds` (optional), `location_type`, `notes`, weather association, shoe rows |
 | `StrengthTrainingSession` | Optional `average_heart_rate`; `has_many :exercises` |
 | `StrengthTrainingExercise` | `name`, `sets`, `reps`, `bodyweight`, `weight`, `weight_unit`, `position` |
 
@@ -197,7 +197,7 @@ Preserve existing rules (`require_login`, scope through `current_user.training_s
 | `cross_training` | `CrossTrainingSession` |
 | `strength_training` | `StrengthTrainingSession` |
 
-Session create and update permit strength sport details `id` (create only) and `average_heart_rate`. They do not accept nested exercises.
+Session create and update permit strength sport details `id` (create only) and `average_heart_rate`. They do not accept nested exercises or shoes.
 
 Create example:
 
@@ -291,8 +291,9 @@ Parent `TrainingSessionSerializer` constantizes `"#{sport_details.class}Serializ
 - Edit session: `/training-sessions/:id/edit`
 - Strength exercises: `/training-sessions/:id/exercises`
 - Weather (outdoor only): `/training-sessions/:id/weather`
+- Shoes: `/training-sessions/:id/shoes`
 
-After a successful strength session save, the app navigates to the exercises step. After exercises save, outdoor sessions go to weather and indoor sessions return to the list.
+After a successful strength session save, the app navigates to the exercises step. After exercises save, outdoor sessions go to weather and indoor sessions go to shoes. After weather save or skip, the session continues to shoes.
 
 If the user opens the exercises route for a non-strength session, the app toasts that strength exercises are only available for strength training sessions and redirects to edit.
 
