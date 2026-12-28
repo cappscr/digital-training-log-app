@@ -309,3 +309,12 @@ id,training_session_id,name,sets,reps,weight,weight_unit,bodyweight,position
 308,176,Overhead Press,2,3,70,lbs,,7
 309,176,Single Leg Calf Raises,3,8,43,lbs,,8
 310,176,Pull-Ups,1,7,,,TRUE,9
+311,180,Squats,1,6,70,lbs,,1
+312,180,Squats,1,5,85,lbs,,2
+313,180,Squats,1,4,100,lbs,,3
+314,180,Squats,2,4,110,lbs,,4
+315,180,Bench Press,1,8,70,lbs,,5
+316,180,Bench Press,1,6,85,lbs,,6
+317,180,Bench Press,2,5,100,lbs,,7
+318,180,Single Leg Calf Raises,2,8,43,lbs,,8
+319,180,Single Leg Calf Raises,1,10,43,lbs,,9
