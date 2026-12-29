@@ -626,10 +626,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource/barlow-condensed@npm:^5.3.1":
-  version: 5.3.1
-  resolution: "@fontsource/barlow-condensed@npm:5.3.1"
-  checksum: 10c0/9df5f204d8b349cd4bccbc0820248f5bc6e44d0ec0700c7bc5dc0cb269e0b48e078552f7ee1b7298af780b8bd285e4b4df81b312d3a2d37cd8ae0469024b1323
+"@fontsource/barlow-condensed@npm:^6.0.0":
+  version: 6.0.0
+  resolution: "@fontsource/barlow-condensed@npm:6.0.0"
+  checksum: 10c0/e7fd0a1078e5c71a2ba36ba780f9138f32cb46a3056949a059b68808449664370ba8e7ba472c03fbc086dab5c0d8cc1f9ded7b954a4755d8288ebbc1b9252988
   languageName: node
   linkType: hard
 
@@ -2160,7 +2160,7 @@ __metadata:
     "@base-ui/react": "npm:^1.10.0"
     "@eslint/js": "npm:^10.0.1"
     "@fontsource-variable/dm-sans": "npm:^6.0.0"
-    "@fontsource/barlow-condensed": "npm:^5.3.1"
+    "@fontsource/barlow-condensed": "npm:^6.0.0"
     "@hookform/resolvers": "npm:^7.0.29"
     "@tailwindcss/vite": "npm:^4.3.5"
     "@testing-library/dom": "npm:^10.4.2"
