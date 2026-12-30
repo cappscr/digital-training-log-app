@@ -318,3 +318,13 @@ id,training_session_id,name,sets,reps,weight,weight_unit,bodyweight,position
 317,180,Bench Press,2,5,100,lbs,,7
 318,180,Single Leg Calf Raises,2,8,43,lbs,,8
 319,180,Single Leg Calf Raises,1,10,43,lbs,,9
+320,184,Trap Bar Deadlifts,1,6,82,lbs,,1
+321,184,Trap Bar Deadlifts,1,5,102,lbs,,2
+322,184,Trap Bar Deadlifts,1,5,117,lbs,,3
+323,184,Trap Bar Deadlifts,2,5,132,lbs,,4
+324,184,Overhead Press,1,5,65,lbs,,5
+325,184,Overhead Press,1,4,75,lbs,,6
+326,184,Overhead Press,1,3,80,lbs,,7
+327,184,Banded Arm Circles,1,15,,,TRUE,8
+328,184,Pull-Aparts,1,15,,,TRUE,9
+329,184,Single Leg Calf Raises,3,8,45.5,lbs,,10
