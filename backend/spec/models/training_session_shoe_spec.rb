@@ -36,18 +36,6 @@ RSpec.describe TrainingSessionShoe, type: :model do
       expect(training_session_shoe).not_to be_valid
     end
 
-    it "validates position is unique within the training session" do
-      create(:training_session_shoe, training_session: training_session, running_shoe: running_shoe, position: 1)
-      training_session_shoe = build(:training_session_shoe, training_session: training_session, running_shoe: build(:running_shoe, user: user), position: 1)
-      expect(training_session_shoe).not_to be_valid
-    end
-
-    it "validates running shoe is unique within the training session" do
-      create(:training_session_shoe, training_session: training_session, running_shoe: running_shoe, position: 1)
-      training_session_shoe = build(:training_session_shoe, training_session: training_session, running_shoe: running_shoe, position: 2)
-      expect(training_session_shoe).not_to be_valid
-    end
-
     it "is valid with both distance and distance unit blank" do
       training_session_shoe = build(:training_session_shoe, training_session: training_session, running_shoe: running_shoe, distance: nil, distance_unit: nil)
       expect(training_session_shoe).to be_valid
@@ -62,6 +50,23 @@ RSpec.describe TrainingSessionShoe, type: :model do
       create(:training_session_shoe, training_session: training_session, running_shoe: running_shoe, position: 1)
       training_session_shoe = build(:training_session_shoe, training_session: create(:training_session, user: user), running_shoe: running_shoe, position: 1)
       expect(training_session_shoe).to be_valid
+    end
+
+    it "is valid when the running shoe is active on the session date" do
+      training_session_shoe = build(:training_session_shoe, training_session: training_session, running_shoe: running_shoe, position: 1)
+      expect(training_session_shoe).to be_valid
+    end
+
+    it "is not valid when the running shoe is not active on the session date" do
+      running_shoe.update(date_retired: training_session.session_date - 1.day)
+      training_session_shoe = build(:training_session_shoe, training_session: training_session, running_shoe: running_shoe, position: 1)
+      expect(training_session_shoe).not_to be_valid
+    end
+
+    it "is not valid when the running shoe does not belong to the user" do
+      other_user = create(:user, :activated, email: "other@example.com")
+      training_session_shoe = build(:training_session_shoe, training_session: training_session, running_shoe: create(:running_shoe, user: other_user), position: 1)
+      expect(training_session_shoe).not_to be_valid
     end
   end
 end

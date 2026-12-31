@@ -6,15 +6,21 @@ class TrainingSession < ApplicationRecord
     CrossTrainingSession
     StrengthTrainingSession
   ], dependent: :destroy, inverse_of: :training_session, autosave: true, validate: false
-  has_many :shoes_used, class_name: "TrainingSessionShoe", dependent: :destroy, autosave: true
+  has_many :shoes_used, class_name: "TrainingSessionShoe",
+                        inverse_of: :training_session,
+                        dependent: :destroy,
+                        validate: false,
+                        autosave: true
   has_many :shoes, through: :shoes_used, source: :running_shoe
 
   enum :location_type, { outdoor: "outdoor", indoor: "indoor" }
 
   validate :sport_details_must_be_valid
   validate :shoe_distances_fit_session
-  validate :shoes_belong_to_user
   validate :shoes_were_active_during_session
+  validate :shoes_are_unique
+  validate :shoes_must_be_valid, on: :sync_shoes
+  validate :no_shoes_in_same_position
   validates :session_date, presence: true
   validates :duration_seconds, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
 
@@ -70,21 +76,45 @@ class TrainingSession < ApplicationRecord
     errors.add(:shoes_used, "distance total cannot be greater than the session distance")
   end
 
-  def shoes_belong_to_user
-    shoes_used.each do |shoe_used|
-      unless shoe_used.running_shoe.user == user
-        errors.add(:shoes_used, "must belong to the user")
-        return
-      end
+  def shoes_were_active_during_session
+    return if session_date.nil?
+
+    conflict = active_shoes_used.any? do |shoe_used|
+      retired_on = shoe_used.running_shoe&.date_retired
+      retired_on.present? && retired_on < session_date
+    end
+
+    errors.add(:session_date, "is after a shoe's retirement date") if conflict
+  end
+
+  def active_shoes_used
+    shoes_used.load unless shoes_used.loaded?
+    shoes_used.target.reject(&:marked_for_destruction?)
+  end
+
+  def shoes_are_unique
+    seen = Set.new
+
+    active_shoes_used.each_with_index do |shoe_used, index|
+      next if shoe_used.running_shoe_id.blank?
+      next if seen.add?(shoe_used.running_shoe_id)
+
+      errors.add(:"shoes/#{index}/running_shoe_id", "is already on this session")
     end
   end
 
-  def shoes_were_active_during_session
-    shoes_used.each do |shoe_used|
-      next if shoe_used.running_shoe.date_retired.blank?
-      unless shoe_used.running_shoe.date_retired >= session_date
-        errors.add(:shoes_used, "must be active during the session")
-        return
+  def no_shoes_in_same_position
+    return if active_shoes_used.map(&:position).uniq.size == active_shoes_used.size
+
+    errors.add(:shoes, "must have unique positions")
+  end
+
+  def shoes_must_be_valid
+    active_shoes_used.each_with_index do |shoe_used, index|
+      next if shoe_used.valid?
+
+      shoe_used.errors.each do |error|
+        errors.add(:"shoes/#{index}/#{error.attribute}", error.message)
       end
     end
   end

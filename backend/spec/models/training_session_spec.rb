@@ -130,8 +130,8 @@ RSpec.describe TrainingSession, type: :model do
         position: 1
       )
 
-      expect(training_session).not_to be_valid
-      expect(training_session.errors.full_messages).to include("Shoes used must belong to the user")
+      expect(training_session.valid?(:sync_shoes)).to be false
+      expect(training_session.errors.full_messages).to include("Shoes/0/running shoe must belong to the user")
     end
 
     it "validates that the shoes were active during the session" do
@@ -143,8 +143,50 @@ RSpec.describe TrainingSession, type: :model do
         position: 1
       )
 
+      expect(training_session.valid?(:sync_shoes)).to be false
+      expect(training_session.errors.full_messages).to include("Session date is after a shoe's retirement date")
+      expect(training_session.errors.full_messages).to include("Shoes/0/running shoe must be active on the session date")
+    end
+
+    it "validates that the shoes are unique" do
+      training_session = create(:training_session)
+      running_shoe = create(:running_shoe, user: training_session.user)
+
+      training_session.shoes_used.build(
+        running_shoe: running_shoe,
+        distance: 3,
+        distance_unit: "mi",
+        position: 1
+      )
+      training_session.shoes_used.build(
+        running_shoe: running_shoe,
+        distance: 3,
+        distance_unit: "mi",
+        position: 2
+      )
       expect(training_session).not_to be_valid
-      expect(training_session.errors.full_messages).to include("Shoes used must be active during the session")
+      expect(training_session.errors.full_messages).to include("Shoes/1/running shoe is already on this session")
+    end
+
+    it "validates that the shoes are not in the same position" do
+      training_session = create(:training_session)
+      running_shoe = create(:running_shoe, user: training_session.user)
+      nike_running_shoe = create(:running_shoe, brand: "Nike", model: "Vaporfly", user: training_session.user)
+
+      training_session.shoes_used.build(
+        running_shoe: running_shoe,
+        distance: 4,
+        distance_unit: "mi",
+        position: 1
+      )
+      training_session.shoes_used.build(
+        running_shoe: nike_running_shoe,
+        distance: 4,
+        distance_unit: "mi",
+        position: 1
+      )
+      expect(training_session).not_to be_valid
+      expect(training_session.errors.full_messages).to include("Shoes must have unique positions")
     end
   end
 
