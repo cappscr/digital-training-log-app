@@ -39,6 +39,31 @@ class TrainingSession < ApplicationRecord
     end
   end
 
+  # Syncs the shoes with the session.
+  def sync_shoes(shoe_params)
+    shoes_used.load
+    incoming = Array(shoe_params)
+    keep_ids = []
+
+    incoming.each_with_index do |params, index|
+      attrs = params.to_h.symbolize_keys.except(:training_session_id, :id)
+      attrs[:position] = index + 1 if attrs[:position].blank?
+
+      incoming_id = params.to_h.symbolize_keys[:id].presence
+      shoe = shoes_used.target.find { |existing| existing.id == incoming_id } if incoming_id
+      shoe ||= shoes_used.build(id: incoming_id)
+
+      shoe.assign_attributes(attrs)
+      shoe.training_session = self
+      keep_ids << shoe.id
+    end
+
+    shoes_used.target.each do |shoe|
+      next if keep_ids.include?(shoe.id)
+      shoe.mark_for_destruction
+    end
+  end
+
   private
 
   def sport_details_must_be_valid
