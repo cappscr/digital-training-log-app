@@ -96,6 +96,26 @@ RSpec.describe TrainingSession, type: :model do
       expect(running_training_session.errors.full_messages).to include("Shoes used distance total cannot be greater than the session distance")
     end
 
+    it "allows a session to have multiple shoes with distances less than or equal to the session distance" do
+      running_training_session = create(:training_session)
+      running_shoe = create(:running_shoe, user: running_training_session.user)
+      nike_running_shoe = create(:running_shoe, brand: "Nike", model: "Vaporfly", user: running_training_session.user)
+
+      running_training_session.shoes_used.build(
+        running_shoe: running_shoe,
+        distance: 4,
+        distance_unit: "mi",
+        position: 1
+      )
+      running_training_session.shoes_used.build(
+        running_shoe: nike_running_shoe,
+        distance: 4,
+        distance_unit: "mi",
+        position: 2
+      )
+      expect(running_training_session).to be_valid
+    end
+
     it "validates that a session with no distance cannot have shoe distances" do
       strength_training_session = create(:training_session, :strength_training)
       strength_training_session.shoes_used.build(
@@ -106,6 +126,20 @@ RSpec.describe TrainingSession, type: :model do
       )
       expect(strength_training_session).not_to be_valid
       expect(strength_training_session.errors.full_messages).to include("Shoes used cannot include a distance when the session has no distance")
+    end
+
+    it "allows a duration-only session to have shoes used with no distance" do
+      duration_only_session = create(
+        :training_session,
+        sport_details: build(:cross_training_session, :minimal)
+      )
+      duration_only_session.shoes_used.build(
+        running_shoe: create(:running_shoe, user: duration_only_session.user),
+        distance: nil,
+        distance_unit: nil,
+        position: 1
+      )
+      expect(duration_only_session).to be_valid
     end
 
     it "validates that the shoe distances fit the session distance unit" do
