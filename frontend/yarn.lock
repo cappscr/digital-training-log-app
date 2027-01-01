@@ -633,9 +633,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hookform/resolvers@npm:^7.0.37":
-  version: 7.0.37
-  resolution: "@hookform/resolvers@npm:7.0.37"
+"@hookform/resolvers@npm:^7.0.41":
+  version: 7.0.41
+  resolution: "@hookform/resolvers@npm:7.0.41"
   dependencies:
     "@standard-schema/utils": "npm:^0.3.0"
   peerDependencies:
@@ -710,7 +710,7 @@ __metadata:
       optional: true
     zod:
       optional: true
-  checksum: 10c0/4af68ccbb0adc2a7694c9f7acb912160a56401574fa406a13c349b8ee6591eacc46a5c2a3f9881213db88ac7ca73cc6bd70da52f05e70f438fc947af0caa7994
+  checksum: 10c0/67710e276fa2974160d009e50c4303416e966967c82f4ec59c48c615f96a8736719f809ab1308011a702d09d78e38e283a818765b1ccc5bd1b7f672e9ce7873e
   languageName: node
   linkType: hard
 
@@ -2161,7 +2161,7 @@ __metadata:
     "@eslint/js": "npm:^10.0.1"
     "@fontsource-variable/dm-sans": "npm:^6.0.0"
     "@fontsource/barlow-condensed": "npm:^6.0.1"
-    "@hookform/resolvers": "npm:^7.0.37"
+    "@hookform/resolvers": "npm:^7.0.41"
     "@tailwindcss/vite": "npm:^4.3.5"
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^8.0.0"
