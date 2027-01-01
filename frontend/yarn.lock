@@ -619,10 +619,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource-variable/dm-sans@npm:^6.0.0":
-  version: 6.0.0
-  resolution: "@fontsource-variable/dm-sans@npm:6.0.0"
-  checksum: 10c0/497746a6a481466100bd445fda0304968453c506d0f9d1c7710bbcb60f1959079c2da14c887926eb230f4e21d768efeda5adef5cac45dc5a43d2f94b59cb31b3
+"@fontsource-variable/dm-sans@npm:^6.0.1":
+  version: 6.0.1
+  resolution: "@fontsource-variable/dm-sans@npm:6.0.1"
+  checksum: 10c0/c3530950c85f5dc8afa33a295d20ca5cdbbcfbe558758613f2e7d840b5211240f0d47f2bcaf006f57e157dcc37ff7abb353a22d80f1d86067bb35bd07a86a85a
   languageName: node
   linkType: hard
 
@@ -2159,7 +2159,7 @@ __metadata:
   dependencies:
     "@base-ui/react": "npm:^1.10.0"
     "@eslint/js": "npm:^10.0.1"
-    "@fontsource-variable/dm-sans": "npm:^6.0.0"
+    "@fontsource-variable/dm-sans": "npm:^6.0.1"
     "@fontsource/barlow-condensed": "npm:^6.0.1"
     "@hookform/resolvers": "npm:^7.0.37"
     "@tailwindcss/vite": "npm:^4.3.5"
