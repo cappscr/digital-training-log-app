@@ -109,7 +109,7 @@ Factory examples (`"Uphill Treadmill"`, `"Aqua Jogging"`) remain valid `activity
 
 ### Weather, GPS, tags/types
 
-- Weather remains a parent `TrainingSession` concern (outdoor). Outdoor cross training sessions continue to the weather step after the session is saved. See [`spec/training_session_weather/spec.md`](../training_session_weather/spec.md).
+- Weather remains a parent `TrainingSession` concern (outdoor). Outdoor cross training sessions continue to the weather step after the session is saved, then to shoes. Indoor cross training sessions continue to shoes after the session is saved. See [`spec/training_session_weather/spec.md`](../training_session_weather/spec.md) and [`spec/training_session_shoes/spec.md`](../training_session_shoes/spec.md).
 - No cross-training-specific tags/types tables (unlike running). Activity string covers categorization for v1.
 - No cadence field (not in schema).
 - Tags on other sports (including a future “cross training” tag meaning) are out of scope; see intent.
@@ -196,11 +196,13 @@ Keep existing JSON error style (422 with pointer into `#/training_session/...` /
 
 ### Routes / pages
 
-Reuse existing routes — no new pages:
+Reuse the shared training-session routes:
 
 - `/training-sessions` — list
 - `/training-sessions/new` — create
 - `/training-sessions/:id/edit` — edit
+- `/training-sessions/:id/weather` — weather, outdoor only
+- `/training-sessions/:id/shoes` — shoes, last step
 
 ### Types (`useTrainingSessions.ts`)
 
@@ -238,8 +240,8 @@ Use a type guard or `sport_details_type` discriminant everywhere the UI branches
    - Always: date/time, sport, indoor/outdoor, duration, notes.
    - Cross training: activity (primary sport field), then optional distance, elevation, HR.
    - Running: distance, pace (read-only), elevation, HR, cadence.
-5. Submit payload: set `sport_details.kind` and only include fields for that sport; generate client UUIDs for both parent and sport detail on create. Weather is not part of this payload.
-6. After a successful save, indoor sessions return to the list. Outdoor sessions continue to `/training-sessions/:id/weather`.
+5. Submit payload: set `sport_details.kind` and only include fields for that sport; generate client UUIDs for both parent and sport detail on create. Weather and shoes are not part of this payload.
+6. After a successful save, indoor sessions continue to `/training-sessions/:id/shoes`. Outdoor sessions continue to `/training-sessions/:id/weather`, then shoes.
 7. Edit mode: prefill from `sport_details_type`; keep sport selector disabled on edit (sport is fixed) **or** show read-only sport label — do not allow switching sports mid-edit.
 8. Primary submit = default shadcn button; Cancel = outline (matches design skill Actions guidance). Destructive delete stays on the card with confirm dialog (already correct: outline trigger, destructive confirm).
 

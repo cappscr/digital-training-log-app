@@ -1,7 +1,7 @@
 ---
 title: add running shoes
 author: Chris Capps
-status: in-progress
+status: completed
 issue: 181
 ---
 

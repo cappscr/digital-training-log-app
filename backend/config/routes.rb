@@ -21,6 +21,7 @@ Rails.application.routes.draw do
       resources :training_sessions, only: [ :create, :destroy, :index, :show, :update ] do
         resource :weather, only: [ :create, :update ]
         resource :strength_training_exercises, only: [ :create, :update ], path: "strength-exercises"
+        resource :training_session_shoes, only: [ :create, :update ], path: "shoes"
       end
       resources :running_shoes, only: [ :create, :destroy, :index, :show, :update ] do
         post "retirement", on: :member, action: :retire

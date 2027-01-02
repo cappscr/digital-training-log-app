@@ -1,5 +1,7 @@
 class RunningShoe < ApplicationRecord
   belongs_to :user
+  has_many :training_session_shoes, dependent: :restrict_with_error
+  has_many :training_sessions, through: :training_session_shoes
 
   before_save :trim_brand_model
   before_save :nullify_blank_nickname
