@@ -328,3 +328,11 @@ id,training_session_id,name,sets,reps,weight,weight_unit,bodyweight,position
 327,184,Banded Arm Circles,1,15,,,TRUE,8
 328,184,Pull-Aparts,1,15,,,TRUE,9
 329,184,Single Leg Calf Raises,3,8,45.5,lbs,,10
+330,188,Squats,1,6,75,lbs,,1
+331,188,Squats,1,5,90,lbs,,2
+332,188,Squats,1,4,100,lbs,,3
+333,188,Squats,1,4,110,lbs,,4
+334,188,Banded Arm Circles,1,10,,,TRUE,5
+335,188,Pull-Aparts,1,15,,,TRUE,6
+336,188,Single Leg Calf Raises,3,8,45.5,lbs,,7
+337,188,Pull-Ups,2,6,,,TRUE,8
